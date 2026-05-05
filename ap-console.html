@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affordplan · Hospital Marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --topbar: #176d7a; --topbar-dark: #0f5060; --teal: #1a9aaa; --teal-light: #e8f7f9; --teal-mid: #b2e4ea; --teal-btn: #2eb8c8;
+  --white: #ffffff; --bg: #f5f7f9; --border: #dde3ec; --border2: #c8d0df;
+  --text: #1a2335; --text-muted: #6b7a99; --text-dim: #9aa3b8;
+  --green: #16a34a; --green-bg: #dcfce7; --orange: #c2590a; --orange-bg: #ffedd5;
+  --red: #dc2626; --red-bg: #fee2e2; --blue: #2563eb; --blue-bg: #dbeafe;
+  --purple: #7c3aed; --purple-bg: #ede9fe; --yellow: #b45309; --yellow-bg: #fef3c7;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07); --shadow: 0 2px 8px rgba(0,0,0,0.09);
+  --shadow-lg: 0 8px 28px rgba(0,0,0,0.15); --radius: 6px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 13.5px; min-height: 100vh; }
+
+/* ─ TOPBAR ─ */
+.topbar { background: var(--topbar); height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 200; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.hamburger { cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+.hamburger span { display: block; width: 20px; height: 2px; background: rgba(255,255,255,0.85); border-radius: 2px; }
+.topbar-title { color: white; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+.topbar-product-badge { background: rgba(255,255,255,0.18); color: white; font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-icon { color: rgba(255,255,255,0.75); cursor: pointer; }
+.topbar-icon:hover { color: white; }
+
+/* ─ LAYOUT ─ */
+.layout { display: flex; margin-top: 52px; min-height: calc(100vh - 52px); }
+
+/* ─ SIDEBAR ─ */
+.sidebar { width: 220px; background: var(--white); border-right: 1px solid var(--border); flex-shrink: 0; position: fixed; left: 0; top: 52px; bottom: 0; overflow-y: auto; z-index: 100; transition: transform 0.22s ease; }
+.sb-section { padding: 14px 0 6px; }
+.sb-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: var(--text-dim); padding: 0 16px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; color: var(--text-muted); font-size: 13px; font-weight: 500; transition: all 0.12s; border-left: 3px solid transparent; }
+.nav-item:hover { background: var(--teal-light); color: var(--teal); }
+.nav-item.active { color: var(--teal); background: var(--teal-light); border-left-color: var(--teal); font-weight: 600; }
+.nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.65; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-badge { margin-left: auto; background: var(--red); color: white; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; min-width: 18px; text-align: center; }
+.nav-badge.orange { background: var(--orange); }
+.nav-divider { height: 1px; background: var(--border); margin: 5px 0; }
+
+/* ─ MAIN ─ */
+.main { margin-left: 220px; flex: 1; padding: 24px; min-width: 0; }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ─ PAGE HEADER ─ */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+.page-title { font-size: 19px; font-weight: 700; }
+.page-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+
+/* ─ STAT ROW ─ */
+.stat-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 13px 15px; box-shadow: var(--shadow-sm); }
+.stat-ico { width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.stat-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+.stat-val { font-size: 23px; font-weight: 700; line-height: 1.2; }
+.stat-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+
+/* ─ SECTION CARD ─ */
+.section-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 16px; overflow: hidden; }
+.section-header { background: var(--topbar); color: white; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.section-header-title { font-size: 13px; font-weight: 600; }
+.section-body { padding: 16px; }
+
+/* ─ SEARCH BAR (AP-style) ─ */
+.search-bar-row { background: var(--teal-btn); padding: 11px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.search-bar-label { color: white; font-weight: 600; font-size: 13px; min-width: 56px; }
+.search-input-wrap { display: flex; align-items: center; flex: 1; max-width: 420px; }
+.search-input { flex: 1; padding: 7px 12px; border: none; border-radius: 4px 0 0 4px; font-size: 13px; font-family: inherit; outline: none; }
+.search-btn { background: var(--topbar-dark); color: white; border: none; padding: 7px 12px; border-radius: 0 4px 4px 0; cursor: pointer; display: flex; align-items: center; }
+.filter-select { padding: 6px 26px 6px 9px; border: none; border-radius: 4px; font-size: 12.5px; font-family: inherit; color: var(--text); background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23718096'/%3E%3C/svg%3E") no-repeat right 8px center; appearance: none; cursor: pointer; outline: none; }
+
+/* ─ TAB PILLS ─ */
+.tab-pills { display: flex; justify-content: center; padding: 14px 0 0; }
+.tab-pill { padding: 7px 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border2); color: var(--text-muted); background: var(--white); transition: all 0.13s; user-select: none; }
+.tab-pill:first-child { border-radius: 20px 0 0 20px; }
+.tab-pill:last-child { border-radius: 0 20px 20px 0; }
+.tab-pill:not(:first-child) { border-left: none; }
+.tab-pill.active { background: var(--teal-btn); color: white; border-color: var(--teal-btn); font-weight: 600; }
+.tab-pill:hover:not(.active) { background: var(--teal-light); color: var(--teal); }
+
+/* ─ TABLE ─ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead tr { background: #f0f4f8; }
+thead th { padding: 10px 13px; text-align: left; font-weight: 600; color: var(--text); border-bottom: 2px solid var(--border); font-size: 11.5px; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.3px; }
+tbody tr:hover { background: #f7fafb; }
+tbody td { padding: 10px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+
+/* ─ BUTTONS ─ */
+.btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: var(--radius); font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1.5px solid transparent; transition: all 0.13s; font-family: inherit; white-space: nowrap; }
+.btn-primary { background: var(--teal-btn); color: white; border-color: var(--teal-btn); }
+.btn-primary:hover { background: var(--topbar); border-color: var(--topbar); }
+.btn-outline { background: white; border-color: var(--teal-btn); color: var(--teal-btn); }
+.btn-outline:hover { background: var(--teal-light); }
+.btn-ghost { background: white; border-color: var(--border2); color: var(--text-muted); }
+.btn-ghost:hover { background: #f7fafc; color: var(--text); }
+.btn-danger { background: var(--red-bg); border-color: #fca5a5; color: var(--red); }
+.btn-danger:hover { background: #fca5a5; }
+.btn-success { background: var(--green-bg); border-color: #86efac; color: var(--green); }
+.btn-success:hover { background: #86efac; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; }
+.update-btn { padding: 4px 13px; font-size: 12px; font-weight: 600; background: white; border: 1.5px solid var(--border2); color: var(--text); border-radius: 4px; cursor: pointer; transition: all 0.12s; }
+.update-btn:hover { border-color: var(--teal-btn); color: var(--teal-btn); background: var(--teal-light); }
+
+/* ─ BADGES ─ */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; white-space: nowrap; letter-spacing: 0.2px; }
+.badge::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; flex-shrink:0; }
+.b-new { background: var(--blue-bg); color: var(--blue); }
+.b-inprogress { background: var(--yellow-bg); color: var(--yellow); }
+.b-created { background: var(--purple-bg); color: var(--purple); }
+.b-live { background: var(--green-bg); color: var(--green); }
+.b-completed { background: #f0f4ff; color: #4338ca; }
+.b-paused { background: var(--orange-bg); color: var(--orange); }
+.b-rejected { background: var(--red-bg); color: var(--red); }
+.b-pushed { background: var(--green-bg); color: var(--green); }
+.b-pending-push { background: var(--orange-bg); color: var(--orange); }
+.b-syncing { background: var(--teal-light); color: var(--teal); }
+
+/* ─ FORM ─ */
+.form-group { margin-bottom: 13px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.req { color: var(--red); }
+.form-hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.input,.select,.textarea { width: 100%; padding: 8px 11px; border: 1.5px solid var(--border); border-radius: var(--radius); font-size: 13px; font-family: inherit; color: var(--text); background: white; transition: border-color 0.13s, box-shadow 0.13s; outline: none; }
+.input:focus,.select:focus,.textarea:focus { border-color: var(--teal-btn); box-shadow: 0 0 0 3px rgba(46,184,200,0.14); }
+.select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23718096'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+.textarea { resize: vertical; min-height: 65px; }
+
+/* ─ SEGMENT PANEL (inside modal) ─ */
+.seg-panel { border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+.seg-panel-header { background: #f8fafc; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.seg-panel-title { font-size: 13px; font-weight: 700; }
+.seg-panel-body { padding: 14px; }
+
+/* segment push state: not pushed */
+.push-action-box { background: #fffbeb; border: 1.5px dashed #fbbf24; border-radius: 7px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* segment push state: pushed */
+.push-done-box { background: var(--green-bg); border: 1.5px solid #86efac; border-radius: 7px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.filter-tag { display: inline-block; padding: 2px 9px; background: var(--teal-light); color: var(--teal); border-radius: 12px; font-size: 11.5px; font-weight: 600; margin: 2px; }
+.filter-tag.orange { background: var(--orange-bg); color: var(--orange); }
+.filter-tag.blue { background: var(--blue-bg); color: var(--blue); }
+
+/* ─ STEP TRACKER ─ */
+.step-track { display: flex; flex-direction: column; gap: 7px; }
+.step-row { display: flex; align-items: flex-start; gap: 10px; }
+.step-dot-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.step-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border2); background: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; font-weight: 700; color: var(--text-dim); }
+.step-dot.done { background: var(--green); border-color: var(--green); }
+.step-dot.active { background: var(--teal-btn); border-color: var(--teal-btn); }
+.step-line { width: 2px; height: 16px; background: var(--border); margin: 2px 0; }
+.step-line.done { background: var(--green); }
+.step-content { padding-top: 1px; }
+.step-label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.step-sub { font-size: 11.5px; color: var(--text-muted); }
+.step-label.muted { color: var(--text-muted); font-weight: 500; }
+
+/* ─ PUSH STATUS ROW ─ */
+.push-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: white; margin-bottom: 8px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-green { background: var(--green); }
+.dot-orange { background: var(--orange); }
+.dot-red { background: var(--red); }
+.dot-grey { background: var(--text-dim); }
+
+/* ─ PROGRESS ─ */
+.prog-bg { background: #e2e8f0; border-radius: 4px; height: 6px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 4px; background: var(--teal-btn); }
+
+/* ─ CHIP ─ */
+.chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: var(--teal-light); color: var(--teal); margin: 1px; }
+.ch-wa { background: #dcf8e0; color: #166534; }
+.ch-sms { background: #dbeafe; color: #1d4ed8; }
+.ch-email { background: #ede9fe; color: #5b21b6; }
+.ch-ivr { background: #ffedd5; color: #9a3412; }
+.ch-app { background: #fce7f3; color: #9d174d; }
+
+/* ─ MODAL ─ */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 500; display: none; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 8px; width: 100%; max-width: 680px; box-shadow: var(--shadow-lg); animation: mIn 0.18s ease; margin: auto; }
+@keyframes mIn { from { transform: translateY(-12px) scale(0.97); opacity:0; } to { transform:none; opacity:1; } }
+.modal.modal-wide { max-width: 780px; }
+.modal-header { background: var(--topbar); color: white; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px 8px 0 0; position: sticky; top: 0; z-index: 1; }
+.modal-title { font-size: 14.5px; font-weight: 700; }
+.modal-close { cursor: pointer; font-size: 22px; opacity: 0.8; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+.modal-close:hover { opacity: 1; background: rgba(255,255,255,0.15); }
+.modal-body { padding: 18px; }
+.modal-section { margin-bottom: 18px; }
+.modal-section:last-child { margin-bottom: 0; }
+.modal-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+.modal-footer { padding: 13px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 9px; background: #fafbfc; border-radius: 0 0 8px 8px; }
+
+/* ─ INLINE TABS (inside modal) ─ */
+.inline-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 14px; }
+.inline-tab { padding: 7px 16px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.13s; }
+.inline-tab:hover { color: var(--teal); }
+.inline-tab.active { color: var(--teal); border-bottom-color: var(--teal); font-weight: 600; }
+.inline-tab-panel { display: none; }
+.inline-tab-panel.active { display: block; }
+
+/* ─ TOAST ─ */
+.toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: var(--text); color: white; border-radius: 6px; padding: 10px 16px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); min-width: 240px; display: flex; align-items: center; gap: 8px; animation: tIn 0.2s ease; }
+.toast.t-ok { background: var(--green); }
+.toast.t-err { background: var(--red); }
+.toast.t-info { background: var(--teal); }
+@keyframes tIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:none; } }
+
+/* ─ MISC ─ */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 13px; }
+@media (max-width:700px) { .g2,.g3 { grid-template-columns:1fr; } }
+.fr { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.mono { font-family: 'Courier New', monospace; font-size: 11.5px; }
+.empty-row td { text-align: center; padding: 28px; color: var(--text-muted); }
+.pulse { animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c8d0df; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+    <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="rgba(255,255,255,0.14)"/><path d="M7 11Q14 6 21 11Q14 16 7 11Z" fill="white"/><path d="M7 17Q14 12 21 17Q14 22 7 17Z" fill="rgba(255,255,255,0.5)"/></svg>
+    <span class="topbar-title">affordplan</span>
+    <span class="topbar-product-badge">Hospital Marketing</span>
+  </div>
+  <div class="topbar-right">
+    <span style="color:rgba(255,255,255,0.85);font-size:13.5px;font-weight:500;">Welcome, Ajay Ojhaa</span>
+    <svg class="topbar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    <svg class="topbar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-section">
+    <div class="sb-label">Campaign Ops</div>
+    <div class="nav-item active" id="nav-requests" onclick="showPage('requests',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Campaign Requests <span class="nav-badge" id="nb-new">3</span>
+    </div>
+    <div class="nav-item" id="nav-processing" onclick="showPage('processing',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Processing Queue <span class="nav-badge orange" id="nb-proc">5</span>
+    </div>
+    <div class="nav-item" id="nav-live" onclick="showPage('live',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Live Campaigns
+    </div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="sb-section">
+    <div class="sb-label">Integrations</div>
+    <div class="nav-item" id="nav-metrics" onclick="showPage('metrics',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Metrics Sync
+    </div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="sb-section">
+    <div class="sb-label">Hospitals</div>
+    <div class="nav-item" id="nav-hospitals" onclick="showPage('hospitals',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><line x1="12" y1="12" x2="12" y2="22"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+      Hospital Accounts
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main-area">
+
+<!-- ══════ PAGE: CAMPAIGN REQUESTS ══════ -->
+<div class="page active" id="page-requests">
+  <div class="page-header">
+    <div><div class="page-title">Campaign Requests</div><div class="page-subtitle">Incoming requests from hospital dashboards — review, process, and push to MoEngage</div></div>
+    <div class="fr">
+      <button class="btn btn-ghost btn-sm" onclick="renderRequests();toast('Refreshed.','t-info')">↻ Refresh</button>
+      <button class="btn btn-primary btn-sm" onclick="exportReqs()">⬇ Export</button>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-ico" style="background:var(--blue-bg);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="stat-lbl">New</div><div class="stat-val" style="color:var(--blue)">3</div><div class="stat-sub">Awaiting action</div></div>
+    <div class="stat-card"><div class="stat-ico" style="background:var(--yellow-bg);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-lbl">In Progress</div><div class="stat-val" style="color:var(--yellow)">5</div><div class="stat-sub">Being processed</div></div>
+    <div class="stat-card"><div class="stat-ico" style="background:var(--purple-bg);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div class="stat-lbl">MoE Created</div><div class="stat-val" style="color:var(--purple)">4</div><div class="stat-sub">Campaign built</div></div>
+    <div class="stat-card"><div class="stat-ico" style="background:var(--green-bg);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="stat-lbl">Live</div><div class="stat-val" style="color:var(--green)">3</div><div class="stat-sub">Metrics syncing</div></div>
+    <div class="stat-card"><div class="stat-ico" style="background:#f0f4ff;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="9 12 11 14 15 10"/></svg></div><div class="stat-lbl">Completed</div><div class="stat-val" style="color:#4338ca">9</div><div class="stat-sub">This month</div></div>
+  </div>
+
+  <div class="tab-pills" id="req-pills">
+    <div class="tab-pill active" onclick="filterReq('all',this)">All</div>
+    <div class="tab-pill" onclick="filterReq('new',this)">New</div>
+    <div class="tab-pill" onclick="filterReq('inprogress',this)">In Progress</div>
+    <div class="tab-pill" onclick="filterReq('created',this)">MoE Created</div>
+    <div class="tab-pill" onclick="filterReq('live',this)">Live</div>
+    <div class="tab-pill" onclick="filterReq('completed',this)">Completed</div>
+  </div>
+
+  <div class="search-bar-row" style="margin-top:14px;">
+    <span class="search-bar-label">Search</span>
+    <div class="search-input-wrap">
+      <input class="search-input" id="req-search" placeholder="Campaign name / Hospital / Request ID…" oninput="renderRequests()">
+      <button class="search-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    </div>
+    <div class="fr" style="margin-left:auto;gap:8px;">
+      <select class="filter-select" id="req-hosp-filter" onchange="renderRequests()">
+        <option value="">All Hospitals</option>
+        <option>Rainbow FC Reg Hospital</option>
+        <option>Fortis Memorial Gurgaon</option>
+        <option>Max Super Specialty Delhi</option>
+        <option>Medanta The Medicity</option>
+      </select>
+      <select class="filter-select" id="req-days-filter" onchange="renderRequests()">
+        <option value="">Choose Days</option>
+        <option>Today</option><option>Last 7 Days</option><option>Last 30 Days</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-card" style="margin-top:0;border-top:none;border-radius:0 0 6px 6px;">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Request ID</th><th>Hospital</th><th>Campaign Name</th><th>Goal</th>
+          <th>Channels</th><th>Segment</th><th>Seg. Push</th><th>Scheduled</th>
+          <th>Submitted</th><th>Status</th><th>MoEngage ID</th><th>Action</th>
+        </tr></thead>
+        <tbody id="req-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PAGE: PROCESSING QUEUE ══════ -->
+<div class="page" id="page-processing">
+  <div class="page-header">
+    <div><div class="page-title">Processing Queue</div><div class="page-subtitle">Assigned campaigns — validate segments, push to MoEngage, create campaigns, link IDs</div></div>
+    <div class="fr">
+      <select class="filter-select" style="background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:7px 26px 7px 9px;">
+        <option>Assigned to me</option><option>All team</option><option>Unassigned</option>
+      </select>
+    </div>
+  </div>
+  <div id="proc-cards"></div>
+</div>
+
+<!-- ══════ PAGE: LIVE CAMPAIGNS ══════ -->
+<div class="page" id="page-live">
+  <div class="page-header">
+    <div><div class="page-title">Live Campaigns</div><div class="page-subtitle">MoEngage-linked campaigns — metrics auto-syncing to hospital dashboards every 15 min</div></div>
+    <div class="fr">
+      <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--green);font-weight:600;"><span class="dot dot-green pulse"></span>Auto-sync active</div>
+      <button class="btn btn-primary btn-sm" onclick="syncAll()">↻ Force Sync All</button>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-header"><span class="section-header-title">Live & Recently Completed</span><span style="font-size:12px;opacity:0.8;">Last synced: 2 min ago</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Campaign</th><th>Hospital</th><th>MoEngage ID</th><th>Channels</th><th>Sent</th><th>Delivered</th><th>Delivery %</th><th>Opened</th><th>Opt-outs</th><th>Sync</th><th>Last Sync</th><th>Action</th></tr></thead>
+      <tbody id="live-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══════ PAGE: METRICS SYNC ══════ -->
+<div class="page" id="page-metrics">
+  <div class="page-header">
+    <div><div class="page-title">Metrics Sync</div><div class="page-subtitle">MoEngage → Hospital Dashboard — monitor sync health and retry failures</div></div>
+    <div class="fr">
+      <button class="btn btn-primary btn-sm" onclick="triggerManualSync()">↻ Trigger Manual Sync</button>
+    </div>
+  </div>
+
+  <div class="g3" style="margin-bottom:16px;">
+    <div style="background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:6px;padding:14px;">
+      <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--teal);margin-bottom:4px;">Auto-Sync Interval</div>
+      <div style="font-size:20px;font-weight:700;color:var(--teal);">Every 15 min</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">For all Live campaigns</div>
+    </div>
+    <div style="background:var(--green-bg);border:1px solid #86efac;border-radius:6px;padding:14px;">
+      <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--green);margin-bottom:4px;">Last Full Sync</div>
+      <div style="font-size:20px;font-weight:700;color:var(--green);" id="last-sync-time">2 min ago</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">All linked campaigns</div>
+    </div>
+    <div style="background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:6px;padding:14px;">
+      <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--blue);margin-bottom:4px;">Campaigns Tracked</div>
+      <div style="font-size:20px;font-weight:700;color:var(--blue);">7 active</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">MoEngage IDs linked</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-header-title">Sync Log</span>
+      <div class="fr" style="gap:8px;">
+        <span style="font-size:12px;opacity:0.8;" id="sync-log-ts">Updated: just now</span>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border-color:rgba(255,255,255,0.3);" onclick="retryAllFailed()">↻ Retry All Failed</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Timestamp</th><th>Campaign</th><th>Hospital</th><th>MoEngage ID</th><th>Metrics Pulled</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>
+      <tbody id="sync-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══════ PAGE: HOSPITALS ══════ -->
+<div class="page" id="page-hospitals">
+  <div class="page-header">
+    <div><div class="page-title">Hospital Accounts</div><div class="page-subtitle">Quota, usage, and campaign history per hospital</div></div>
+    <select class="filter-select" style="background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:7px 26px 7px 9px;min-width:200px;">
+      <option>Rainbow FC Reg Hospital</option><option>Fortis Memorial Gurgaon</option>
+      <option>Max Super Specialty Delhi</option><option>Medanta The Medicity</option>
+    </select>
+  </div>
+  <div class="section-card" style="margin-bottom:14px;">
+    <div class="section-header"><span class="section-header-title">Hospital Details — Rainbow FC Reg Hospital</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Hospital Name</th><th>Code</th><th>Zone</th><th>Business Model</th><th>Monthly Limit</th><th>Used</th><th>MoE Workspace</th><th>AP Owner</th><th>Status</th></tr></thead>
+      <tbody><tr>
+        <td style="font-weight:600;">Rainbow FC Reg Hospital</td><td class="mono">H1184</td><td>Gurgaon</td><td>FC MODEL</td><td>200</td>
+        <td><div class="fr" style="gap:8px;"><div class="prog-bg" style="width:80px;"><div class="prog-fill" style="width:71%;background:var(--orange);"></div></div><span style="font-size:12px;">142/200</span></div></td>
+        <td><span style="font-family:monospace;font-size:11px;background:var(--teal-light);padding:2px 7px;border-radius:4px;color:var(--teal);">WS-AP-HOSP-01</span></td>
+        <td>Suryansh Sharma</td><td><span class="badge b-live">Active</span></td>
+      </tr></tbody>
+    </table></div>
+  </div>
+  <div class="g2">
+    <div class="section-card">
+      <div class="section-header"><span class="section-header-title">Employee List</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>Suryansh Sharma</td><td style="font-size:12px;">suryansh.sharma@affordplan.com</td><td>7037549154</td><td><span class="badge b-inprogress">SALES</span></td></tr>
+          <tr><td>Akshay</td><td style="font-size:12px;">akshay.kumar@affordplan.com</td><td>2010037585</td><td><span class="badge b-created">SALES_AREA_MGR</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-header-title">Campaign Summary</span></div>
+      <div class="section-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="text-align:center;background:var(--bg);border-radius:6px;padding:12px;"><div style="font-size:22px;font-weight:700;color:var(--teal);">12</div><div style="font-size:11.5px;color:var(--text-muted);">Total Campaigns</div></div>
+          <div style="text-align:center;background:var(--bg);border-radius:6px;padding:12px;"><div style="font-size:22px;font-weight:700;color:var(--green);">94.2%</div><div style="font-size:11.5px;color:var(--text-muted);">Avg Delivery Rate</div></div>
+          <div style="text-align:center;background:var(--bg);border-radius:6px;padding:12px;"><div style="font-size:22px;font-weight:700;color:var(--blue);">4,820</div><div style="font-size:11.5px;color:var(--text-muted);">Patients Reached</div></div>
+          <div style="text-align:center;background:var(--bg);border-radius:6px;padding:12px;"><div style="font-size:22px;font-weight:700;color:var(--orange);">38.7%</div><div style="font-size:11.5px;color:var(--text-muted);">Avg Open Rate</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ══════════════════════════════
+     MODAL: PROCESS CAMPAIGN
+══════════════════════════════ -->
+<div class="modal-overlay" id="modal-proc">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title" id="proc-title">Process Campaign Request</div>
+      <span class="modal-close" onclick="closeModal('modal-proc')">×</span>
+    </div>
+    <div class="modal-body">
+      <!-- Inline tab nav -->
+      <div class="inline-tabs" id="proc-tabs">
+        <div class="inline-tab active" onclick="switchProcTab('details',this)">📋 Request Details</div>
+        <div class="inline-tab" onclick="switchProcTab('segment',this)">👥 Segment &amp; Push</div>
+        <div class="inline-tab" onclick="switchProcTab('moengage',this)">🔗 MoEngage Link</div>
+        <div class="inline-tab" onclick="switchProcTab('status',this)">✏️ Update Status</div>
+      </div>
+
+      <!-- TAB: Details -->
+      <div class="inline-tab-panel active" id="ptab-details">
+        <div class="g2" style="margin-bottom:13px;" id="proc-details-grid"></div>
+        <div class="form-group"><div class="form-label">Channels</div><div id="proc-channels" style="margin-top:4px;"></div></div>
+        <div class="form-group"><div class="form-label">Hospital's Brief</div><div id="proc-brief" style="background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:13px;color:var(--text-muted);line-height:1.6;"></div></div>
+      </div>
+
+      <!-- TAB: Segment & Push -->
+      <div class="inline-tab-panel" id="ptab-segment">
+        <div id="seg-panel-content"></div>
+      </div>
+
+      <!-- TAB: MoEngage Link -->
+      <div class="inline-tab-panel" id="ptab-moengage">
+        <div id="moe-link-content"></div>
+      </div>
+
+      <!-- TAB: Update Status -->
+      <div class="inline-tab-panel" id="ptab-status">
+        <div class="form-group">
+          <label class="form-label">Update Status <span class="req">*</span></label>
+          <select class="select" id="proc-status">
+            <option value="new">NEW — Awaiting review</option>
+            <option value="inprogress">IN PROGRESS — Being worked on</option>
+            <option value="created">MOE CREATED — Campaign built, not yet live</option>
+            <option value="live">LIVE — Campaign is running</option>
+            <option value="completed">COMPLETED</option>
+            <option value="paused">PAUSED</option>
+            <option value="rejected">REJECTED</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assign To</label>
+          <select class="select" id="proc-assignee">
+            <option value="">Unassigned</option>
+            <option>Priya Mehta</option><option>Rahul Verma</option>
+            <option>Ajay Ojhaa</option><option>Suryansh Sharma</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Internal Notes</label>
+          <textarea class="textarea" id="proc-notes" placeholder="Notes for the team…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-proc')">Close</button>
+      <button class="btn btn-danger btn-sm" id="reject-btn" onclick="rejectReq()">Reject Request</button>
+      <button class="btn btn-primary" onclick="saveProc()">Save &amp; Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MODAL: LINK MOENGAGE (standalone)
+══════════════════════════════ -->
+<div class="modal-overlay" id="modal-link">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <div class="modal-title">Link MoEngage Campaign</div>
+      <span class="modal-close" onclick="closeModal('modal-link')">×</span>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:6px;padding:11px 13px;margin-bottom:14px;font-size:13px;">
+        <strong>Campaign:</strong> <span id="link-campname">—</span><br>
+        <strong>Hospital:</strong> <span id="link-hospital">—</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">MoEngage Campaign ID <span class="req">*</span></label>
+        <input class="input mono" id="link-moe-id" placeholder="e.g. MOE_CAMP_1234567890">
+        <div class="form-hint">Found in MoEngage → Campaigns → [Campaign] → Details</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">MoEngage Campaign URL</label>
+        <input class="input" id="link-moe-url" placeholder="https://dashboard.moengage.com/campaigns/…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mark Status As</label>
+        <select class="select" id="link-status">
+          <option value="created">MoE Created (built, not live yet)</option>
+          <option value="live">Live (campaign is running)</option>
+        </select>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:10px 12px;font-size:12.5px;color:#92400e;">
+        ⚡ Once linked, delivery, opens, and opt-out metrics will auto-sync from MoEngage to the hospital's dashboard every 15 minutes.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-link')">Cancel</button>
+      <button class="btn btn-success" onclick="saveMoeLink()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Link & Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MODAL: VIEW CSV DATA
+══════════════════════════════ -->
+<div class="modal-overlay" id="modal-csv">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <div class="modal-title" id="csv-modal-title">Segment CSV Preview</div>
+      <span class="modal-close" onclick="closeModal('modal-csv')">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="fr" style="margin-bottom:12px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:10px 12px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div><div style="font-weight:600;font-size:13px;" id="csv-filename">patients.csv</div><div style="font-size:12px;color:var(--text-muted);" id="csv-rowcount">512 rows</div></div>
+        <div class="spacer"></div>
+        <button class="btn btn-outline btn-sm" onclick="downloadCSV()">⬇ Download CSV</button>
+      </div>
+      <div class="table-wrap" style="max-height:300px;overflow-y:auto;">
+        <table id="csv-preview-table">
+          <thead><tr><th>#</th><th>Patient Name</th><th>Mobile</th><th>Email</th><th>Condition</th><th>Last Visit</th></tr></thead>
+          <tbody id="csv-preview-body"></tbody>
+        </table>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Showing first 10 rows. Download for full data.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-csv')">Close</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-csv');switchProcTab('segment',document.querySelector('#proc-tabs .inline-tab:nth-child(2))'))">Back to Segment Panel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toast-box"></div>
+
+<script src="mktg-bridge.js"></script>
+<script>
+// ════════════════════════════
+//  DATA
+// ════════════════════════════
+const requests = [
+  {
+    id:'REQ-2026-0018', hospital:'Rainbow FC Reg Hospital', camp:'Diwali Health Checkup',
+    goal:'Health Checkup Promotion', ch:['WhatsApp','SMS'],
+    seg:{ name:'All opted-in patients', type:'affordplan',
+      filters:{ condition:'', dept:['OPD','IPD','Pharmacy'], product:'', optin:'whatsapp', visitFrom:'', visitTo:'' },
+      cnt: 4820 },
+    scheduled:'25 Mar 2026', submitted:'20 Mar 2026 10:14', st:'new',
+    moeId:null, moeUrl:null, segPushed:false, segMoeAudience:null,
+    brief:'Send a festive health checkup promotion to all opted-in patients offering 20% off packages.'
+  },
+  {
+    id:'REQ-2026-0017', hospital:'Fortis Memorial Gurgaon', camp:'Post-Surgery Follow-up Mar',
+    goal:'Post-discharge Follow-up', ch:['WhatsApp'],
+    seg:{ name:'Post-surgery follow-up (Jan–Mar)', type:'affordplan',
+      filters:{ condition:'', dept:['IPD'], product:'', optin:'all', visitFrom:'01 Jan 2026', visitTo:'31 Mar 2026' },
+      cnt: 340 },
+    scheduled:'22 Mar 2026', submitted:'19 Mar 2026 16:45', st:'inprogress',
+    moeId:null, moeUrl:null, segPushed:false, segMoeAudience:null, assignee:'Priya Mehta',
+    brief:'Follow up with post-surgery patients discharged between Jan–March 2026.'
+  },
+  {
+    id:'REQ-2026-0016', hospital:'Max Super Specialty Delhi', camp:'Diabetes Medication Reminder',
+    goal:'Medication Adherence', ch:['SMS','IVR'],
+    seg:{ name:'Diabetic patients – last 90 days', type:'affordplan',
+      filters:{ condition:'Diabetes', dept:['OPD'], product:'EMI Plan', optin:'optin', visitFrom:'', visitTo:'' },
+      cnt: 1240 },
+    scheduled:'20 Mar 2026', submitted:'17 Mar 2026 09:30', st:'created',
+    moeId:'MOE_CAMP_7738291', moeUrl:'https://dashboard.moengage.com/campaigns/7738291',
+    segPushed:true, segMoeAudience:'AUD_AP_1240_DIAB', assignee:'Rahul Verma',
+    brief:'Remind diabetic patients to take their medication daily and schedule follow-up.'
+  },
+  {
+    id:'REQ-2026-0015', hospital:'Rainbow FC Reg Hospital', camp:'EMI Scheme – Cardiac Pkg',
+    goal:'EMI Scheme Awareness', ch:['WhatsApp','Email'],
+    seg:{ name:'Cardiac OPD patients', type:'affordplan',
+      filters:{ condition:'Cardiac', dept:['Cardiology','OPD'], product:'', optin:'all', visitFrom:'', visitTo:'' },
+      cnt: 890 },
+    scheduled:'18 Mar 2026', submitted:'15 Mar 2026 11:20', st:'live',
+    moeId:'MOE_CAMP_7712044', moeUrl:'https://dashboard.moengage.com/campaigns/7712044',
+    segPushed:true, segMoeAudience:'AUD_AP_890_CARDIAC', assignee:'Priya Mehta',
+    sent:450, del:428, open:187, click:34, opt:2,
+    brief:'Promote 0% EMI scheme for cardiac procedures to OPD patients.'
+  },
+  {
+    id:'REQ-2026-0014', hospital:'Medanta The Medicity', camp:'Appointment Reminder OPD',
+    goal:'Appointment Reminder', ch:['SMS'],
+    seg:{ name:'OPD appointment list – March', type:'csv', fileName:'opd_appt_march.csv', cnt: 310 },
+    scheduled:'15 Mar 2026', submitted:'12 Mar 2026 14:00', st:'completed',
+    moeId:'MOE_CAMP_7690183', moeUrl:'https://dashboard.moengage.com/campaigns/7690183',
+    segPushed:true, segMoeAudience:'AUD_AP_310_OPD', assignee:'Rahul Verma',
+    sent:310, del:298, open:0, click:0, opt:1,
+    brief:'Remind patients of upcoming OPD appointments this week.'
+  },
+  {
+    id:'REQ-2026-0013', hospital:'Fortis Memorial Gurgaon', camp:'Maternity Package Launch',
+    goal:'OPD Package Promotion', ch:['WhatsApp','SMS','Email'],
+    seg:{ name:'Maternity package enquiries', type:'csv', fileName:'maternity_enquiries.csv', cnt: 512 },
+    scheduled:'12 Mar 2026', submitted:'10 Mar 2026 08:55', st:'live',
+    moeId:'MOE_CAMP_7684002', moeUrl:'https://dashboard.moengage.com/campaigns/7684002',
+    segPushed:true, segMoeAudience:'AUD_AP_512_MATERN', assignee:'Priya Mehta',
+    sent:512, del:489, open:201, click:67, opt:3,
+    brief:'Announce new maternity care package with exclusive launch pricing.'
+  },
+  {
+    id:'REQ-2026-0011', hospital:'Max Super Specialty Delhi', camp:'Ortho Package – Feb',
+    goal:'OPD Package Promotion', ch:['SMS','WhatsApp'],
+    seg:{ name:'Orthopedic OPD patients', type:'affordplan',
+      filters:{ condition:'Orthopaedic', dept:['Orthopaedics'], product:'', optin:'optin', visitFrom:'', visitTo:'' },
+      cnt: 620 },
+    scheduled:'20 Feb 2026', submitted:'17 Feb 2026 14:22', st:'new',
+    moeId:null, moeUrl:null, segPushed:false, segMoeAudience:null,
+    brief:'Promote orthopaedic knee replacement package with EMI offer.'
+  },
+  {
+    id:'REQ-2026-0010', hospital:'Medanta The Medicity', camp:'Hypertension Awareness',
+    goal:'Medication Adherence', ch:['IVR','SMS'],
+    seg:{ name:'Hypertension patients – Q1', type:'affordplan',
+      filters:{ condition:'Hypertension', dept:['OPD'], product:'', optin:'all', visitFrom:'01 Jan 2026', visitTo:'31 Mar 2026' },
+      cnt: 780 },
+    scheduled:'05 Apr 2026', submitted:'21 Mar 2026 09:00', st:'new',
+    moeId:null, moeUrl:null, segPushed:false, segMoeAudience:null,
+    brief:'IVR + SMS campaign for hypertension medication adherence.'
+  },
+];
+
+const syncLogs = [
+  {ts:'21 Mar 2026 14:42', camp:'EMI Scheme – Cardiac Pkg', hospital:'Rainbow FC Reg Hospital', moeId:'MOE_CAMP_7712044', metrics:'sent, del, open, click, opt-out', st:'success', note:'All metrics updated', reqId:'REQ-2026-0015'},
+  {ts:'21 Mar 2026 14:42', camp:'Maternity Package Launch', hospital:'Fortis Memorial Gurgaon', moeId:'MOE_CAMP_7684002', metrics:'sent, del, open, click, opt-out', st:'success', note:'All metrics updated', reqId:'REQ-2026-0013'},
+  {ts:'21 Mar 2026 14:27', camp:'Diabetes Medication Reminder', hospital:'Max Super Specialty Delhi', moeId:'MOE_CAMP_7738291', metrics:'sent, del', st:'success', note:'IVR open-rate N/A', reqId:'REQ-2026-0016'},
+  {ts:'21 Mar 2026 14:12', camp:'Appointment Reminder OPD', hospital:'Medanta The Medicity', moeId:'MOE_CAMP_7690183', metrics:'—', st:'failed', note:'MoEngage API timeout', reqId:'REQ-2026-0014'},
+  {ts:'21 Mar 2026 13:57', camp:'Maternity Package Launch', hospital:'Fortis Memorial Gurgaon', moeId:'MOE_CAMP_7684002', metrics:'sent, del, open, click', st:'success', note:'Click-through updated', reqId:'REQ-2026-0013'},
+  {ts:'21 Mar 2026 13:42', camp:'EMI Scheme – Cardiac Pkg', hospital:'Rainbow FC Reg Hospital', moeId:'MOE_CAMP_7712044', metrics:'sent, del', st:'failed', note:'Rate limit — retried at 13:57', reqId:'REQ-2026-0015'},
+];
+
+const csvSampleRows = [
+  ['Rajesh Kumar','9876543210','rajesh.k@gmail.com','Diabetes','15 Mar 2026'],
+  ['Priya Sharma','9812345678','priya.s@yahoo.com','Hypertension','12 Mar 2026'],
+  ['Anil Mehta','9988776655','','Cardiac','10 Mar 2026'],
+  ['Sunita Verma','9871234560','sunita.v@gmail.com','Maternity','08 Mar 2026'],
+  ['Ravi Gupta','9765432109','ravi.g@hotmail.com','Orthopaedic','06 Mar 2026'],
+  ['Meena Iyer','9654321098','meena.i@gmail.com','Diabetes','04 Mar 2026'],
+  ['Kiran Patel','9543210987','','General','02 Mar 2026'],
+  ['Sanjay Nair','9432109876','sanjay.n@gmail.com','Cardiac','28 Feb 2026'],
+  ['Deepa Singh','9321098765','deepa.s@yahoo.com','Hypertension','25 Feb 2026'],
+  ['Vijay Rao','9210987654','vijay.r@gmail.com','Orthopaedic','22 Feb 2026'],
+];
+
+// ════════════════════════════
+//  STATE
+// ════════════════════════════
+let activeReqFilter = 'all';
+let activeReqId = null;
+let linkingReqId = null;
+let sidebarVisible = true;
+
+// ════════════════════════════
+//  INIT
+// ════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  renderRequests();
+  renderProcQueue();
+  renderLive();
+  renderSyncLog();
+});
+
+// ════════════════════════════
+//  NAV
+// ════════════════════════════
+function toggleSidebar() {
+  sidebarVisible = !sidebarVisible;
+  document.getElementById('sidebar').style.transform = sidebarVisible ? 'none' : 'translateX(-220px)';
+  document.getElementById('main-area').style.marginLeft = sidebarVisible ? '220px' : '0';
+}
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+// ════════════════════════════
+//  REQUESTS TABLE
+// ════════════════════════════
+function renderRequests() {
+  let data = [...requests];
+  if(activeReqFilter !== 'all') data = data.filter(r => r.st === activeReqFilter);
+  const q = document.getElementById('req-search')?.value.toLowerCase() || '';
+  if(q) data = data.filter(r => r.camp.toLowerCase().includes(q) || r.hospital.toLowerCase().includes(q) || r.id.toLowerCase().includes(q));
+  const hf = document.getElementById('req-hosp-filter')?.value;
+  if(hf) data = data.filter(r => r.hospital === hf);
+
+  const tbody = document.getElementById('req-tbody');
+  if(!data.length) { tbody.innerHTML='<tr class="empty-row"><td colspan="12">No requests match current filters.</td></tr>'; return; }
+  tbody.innerHTML = data.map(r => {
+    const sbl = stBadge(r.st);
+    const chips = r.ch.map(c => `<span class="chip ch-${chk(c)}">${c}</span>`).join('');
+    const segPushCell = r.segPushed
+      ? `<span class="badge b-pushed">PUSHED</span>`
+      : `<span class="badge b-pending-push">PENDING</span>`;
+    const moeCell = r.moeId
+      ? `<span class="mono" style="background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:4px;">${r.moeId.slice(0,16)}…</span>`
+      : `<span style="color:var(--text-dim);font-size:12px;">—</span>`;
+    return `<tr>
+      <td class="mono" style="color:var(--text-muted);">${r.id}</td>
+      <td style="font-size:12.5px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.hospital}</td>
+      <td style="font-weight:600;">${r.camp}</td>
+      <td style="font-size:12px;color:var(--text-muted);">${r.goal}</td>
+      <td>${chips}</td>
+      <td style="font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.seg.name}">${r.seg.name}</td>
+      <td>${segPushCell}</td>
+      <td style="font-size:12.5px;white-space:nowrap;">${r.scheduled}</td>
+      <td style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${r.submitted}</td>
+      <td><span class="badge ${sbl.cls}">${sbl.lbl}</span></td>
+      <td>${moeCell}</td>
+      <td style="white-space:nowrap;">
+        <button class="update-btn" onclick="openProc('${r.id}')">${['new'].includes(r.st)?'Process':'Update'}</button>
+        ${!r.moeId && (r.st==='inprogress'||r.st==='created') ? `<button class="update-btn" onclick="openLink('${r.id}')">Link MoE</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function filterReq(f, el) {
+  activeReqFilter = f;
+  document.querySelectorAll('#req-pills .tab-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderRequests();
+}
+
+// ════════════════════════════
+//  PROCESSING QUEUE CARDS
+// ════════════════════════════
+function renderProcQueue() {
+  const inq = requests.filter(r => ['new','inprogress','created'].includes(r.st));
+  const el = document.getElementById('proc-cards');
+  if(!inq.length) { el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-muted);">Queue is clear.</div>'; return; }
+  el.innerHTML = inq.map(r => {
+    const sbl = stBadge(r.st);
+    const chips = r.ch.map(c => `<span class="chip ch-${chk(c)}">${c}</span>`).join('');
+    // steps
+    const steps = [
+      { lbl:'Request Received', sub: r.submitted, done: true },
+      { lbl:'Assigned to AP Team', sub: r.assignee || 'Unassigned', done: !!r.assignee },
+      { lbl:'Segment Pushed to MoEngage', sub: r.segPushed ? `Audience: ${r.segMoeAudience}` : 'Not yet pushed', done: r.segPushed },
+      { lbl:'Campaign Created on MoEngage', sub: r.moeId ? r.moeId : 'Not yet created', done: !!r.moeId },
+      { lbl:'MoEngage ID Linked & Syncing', sub: r.moeId ? 'Auto-sync active' : 'Pending link', done: !!r.moeId },
+    ];
+    const stepsHtml = steps.map((s, i) => `
+      <div class="step-row">
+        <div class="step-dot-wrap">
+          <div class="step-dot ${s.done?'done':''}">${s.done?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>':i+1}</div>
+          ${i < steps.length-1 ? `<div class="step-line ${s.done?'done':''}"></div>` : ''}
+        </div>
+        <div class="step-content" style="padding-bottom:${i<steps.length-1?'0':'0'}px;">
+          <div class="step-label ${!s.done?'muted':''}">${s.lbl}</div>
+          <div class="step-sub">${s.sub}</div>
+        </div>
+      </div>`).join('');
+
+    const segPushIndicator = r.segPushed
+      ? `<span class="badge b-pushed" style="margin-left:4px;">Segment Pushed ✓</span>`
+      : `<span class="badge b-pending-push" style="margin-left:4px;">Segment Not Pushed</span>`;
+
+    return `
+    <div class="section-card" style="margin-bottom:14px;">
+      <div style="padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${r.camp}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${r.id} · ${r.hospital}</div>
+        </div>
+        <span class="badge ${sbl.cls}">${sbl.lbl}</span>
+        ${segPushIndicator}
+        <div class="spacer"></div>
+        <span style="font-size:12.5px;color:var(--text-muted);">Scheduled: <strong>${r.scheduled}</strong></span>
+        ${r.assignee ? `<span style="font-size:12px;background:var(--teal-light);color:var(--teal);padding:3px 10px;border-radius:12px;font-weight:600;">👤 ${r.assignee}</span>` : `<span style="font-size:12px;color:var(--red);">Unassigned</span>`}
+      </div>
+      <div style="display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:0;">
+        <div style="padding:13px 16px;border-right:1px solid var(--border);">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;">Request Summary</div>
+          <div style="margin-bottom:7px;">${chips}</div>
+          <div style="font-size:12.5px;margin-bottom:5px;"><strong>Segment:</strong> ${r.seg.name} <span style="font-size:11.5px;color:var(--text-muted);">(${r.seg.cnt.toLocaleString()} patients · ${r.seg.type==='csv'?'CSV Upload':'Affordplan Data'})</span></div>
+          <div style="font-size:12.5px;background:#f8fafc;border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text-muted);line-height:1.6;">${r.brief}</div>
+        </div>
+        <div style="padding:13px 16px;border-right:1px solid var(--border);">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;">Progress</div>
+          <div class="step-track">${stepsHtml}</div>
+        </div>
+        <div style="padding:13px 16px;">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;">Actions</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="openProc('${r.id}')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Open & Process
+            </button>
+            ${!r.segPushed ? `
+            <button class="btn btn-sm" style="background:var(--orange-bg);border-color:#fdba74;color:var(--orange);" onclick="openProc('${r.id}','segment')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Push Segment
+            </button>` : `
+            <button class="btn btn-success btn-sm" disabled style="cursor:default;opacity:0.8;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Segment Pushed ✓
+            </button>`}
+            ${!r.moeId ? `
+            <button class="btn btn-outline btn-sm" onclick="openLink('${r.id}')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+              Link MoEngage ID
+            </button>` : `
+            <div style="font-size:11.5px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:5px;padding:4px 0;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              MoE Linked
+            </div>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════
+//  PROCESS MODAL
+// ════════════════════════════
+function openProc(id, tab) {
+  activeReqId = id;
+  const r = requests.find(x => x.id === id);
+  document.getElementById('proc-title').textContent = `${r.id} — ${r.camp}`;
+  // Details tab
+  document.getElementById('proc-details-grid').innerHTML = `
+    <div><div class="form-label">Request ID</div><span class="mono">${r.id}</span></div>
+    <div><div class="form-label">Hospital</div>${r.hospital}</div>
+    <div><div class="form-label">Goal</div>${r.goal}</div>
+    <div><div class="form-label">Scheduled</div>${r.scheduled}</div>
+    <div><div class="form-label">Submitted</div>${r.submitted}</div>
+    <div><div class="form-label">Assignee</div>${r.assignee||'Unassigned'}</div>
+  `;
+  document.getElementById('proc-channels').innerHTML = r.ch.map(c => `<span class="chip ch-${chk(c)}">${c}</span>`).join('');
+  document.getElementById('proc-brief').textContent = r.brief;
+  // Segment tab
+  buildSegPanel(r);
+  // MoEngage tab
+  buildMoePanel(r);
+  // Status tab
+  document.getElementById('proc-status').value = r.st;
+  document.getElementById('proc-assignee').value = r.assignee || '';
+  document.getElementById('proc-notes').value = r.notes || '';
+  // Open to right tab
+  switchProcTab(tab || 'details', document.querySelector(`#proc-tabs .inline-tab:nth-child(${tab==='segment'?2:tab==='moengage'?3:tab==='status'?4:1})`));
+  openModal('modal-proc');
+}
+
+function buildSegPanel(r) {
+  const pushed = r.segPushed;
+  let html = '';
+  if(r.seg.type === 'csv') {
+    // CSV segment
+    html = `
+    <div class="seg-panel">
+      <div class="seg-panel-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${pushed?'var(--green)':'var(--orange)'}" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div class="seg-panel-title">CSV Upload</div>
+        <span class="badge ${pushed?'b-pushed':'b-pending-push'}" style="margin-left:4px;">${pushed?'PUSHED TO MOENGAGE':'NOT YET PUSHED'}</span>
+        <div class="spacer"></div>
+        <button class="btn btn-outline btn-sm" onclick="openCSVPreview('${r.id}')">👁 Preview / Download</button>
+      </div>
+      <div class="seg-panel-body">
+        <div class="g2" style="margin-bottom:12px;">
+          <div><div class="form-label">File Name</div><span class="mono">${r.seg.fileName}</span></div>
+          <div><div class="form-label">Patient Count</div><strong>${r.seg.cnt.toLocaleString()} rows</strong></div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-muted);background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:9px 12px;margin-bottom:12px;">
+          📋 Columns detected: <strong>mobile_number, patient_name, email, condition, last_visit_date</strong>
+        </div>
+        ${pushed ? pushDoneHtml(r) : pushActionHtml(r)}
+      </div>
+    </div>`;
+  } else {
+    // Affordplan filter segment
+    const f = r.seg.filters;
+    const tags = [];
+    if(f.condition) tags.push(`<span class="filter-tag">${f.condition}</span>`);
+    if(f.product) tags.push(`<span class="filter-tag orange">${f.product}</span>`);
+    if(f.optin !== 'all') tags.push(`<span class="filter-tag blue">${f.optin === 'optin' ? 'Opted-in only' : 'WhatsApp opted-in'}</span>`);
+    f.dept.forEach(d => tags.push(`<span class="filter-tag">${d}</span>`));
+    if(f.visitFrom) tags.push(`<span class="filter-tag blue">Visit: ${f.visitFrom} → ${f.visitTo||'now'}</span>`);
+    html = `
+    <div class="seg-panel">
+      <div class="seg-panel-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${pushed?'var(--green)':'var(--orange)'}" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <div class="seg-panel-title">Affordplan Data Segment</div>
+        <span class="badge ${pushed?'b-pushed':'b-pending-push'}" style="margin-left:4px;">${pushed?'PUSHED TO MOENGAGE':'NOT YET PUSHED'}</span>
+      </div>
+      <div class="seg-panel-body">
+        <div class="g2" style="margin-bottom:10px;">
+          <div><div class="form-label">Segment Name</div><strong>${r.seg.name}</strong></div>
+          <div><div class="form-label">Matched Patients</div><strong style="font-size:16px;color:var(--teal);">${r.seg.cnt.toLocaleString()}</strong></div>
+        </div>
+        <div class="form-label" style="margin-bottom:6px;">Applied Filters</div>
+        <div style="margin-bottom:12px;">${tags.length ? tags.join('') : '<span style="color:var(--text-muted);font-size:12.5px;">No specific filters — all patients</span>'}</div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;">
+          <div class="g2" style="gap:8px;">
+            ${f.condition ? `<div><span style="color:var(--text-muted);">Condition:</span> <strong>${f.condition}</strong></div>` : ''}
+            ${f.product ? `<div><span style="color:var(--text-muted);">Product:</span> <strong>${f.product}</strong></div>` : ''}
+            ${f.optin !== 'all' ? `<div><span style="color:var(--text-muted);">Opt-in:</span> <strong>${f.optin === 'optin' ? 'Opted-in only' : 'WhatsApp opted-in'}</strong></div>` : ''}
+            ${f.dept.length ? `<div><span style="color:var(--text-muted);">Departments:</span> <strong>${f.dept.join(', ')}</strong></div>` : ''}
+            ${f.visitFrom ? `<div><span style="color:var(--text-muted);">Visit range:</span> <strong>${f.visitFrom} – ${f.visitTo||'today'}</strong></div>` : ''}
+          </div>
+        </div>
+        ${pushed ? pushDoneHtml(r) : pushActionHtml(r)}
+      </div>
+    </div>`;
+  }
+  document.getElementById('seg-panel-content').innerHTML = html;
+}
+
+function pushActionHtml(r) {
+  return `
+  <div class="push-action-box">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    <div>
+      <div style="font-weight:700;font-size:13px;color:#92400e;">Segment not yet pushed to MoEngage</div>
+      <div style="font-size:12px;color:#b45309;">Click to validate and push this segment as a MoEngage audience. Once pushed, it will be automatically linked to this campaign.</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-primary btn-sm" id="push-seg-btn-${r.id}" onclick="doPushSegment('${r.id}')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Push to MoEngage
+    </button>
+  </div>`;
+}
+
+function pushDoneHtml(r) {
+  return `
+  <div class="push-done-box">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    <div>
+      <div style="font-weight:700;font-size:13px;color:var(--green);">Segment already pushed to MoEngage ✓</div>
+      <div style="font-size:12px;color:#166534;">MoEngage Audience ID: <strong class="mono">${r.segMoeAudience}</strong></div>
+      <div style="font-size:11.5px;color:#166534;margin-top:2px;">This audience is auto-linked to this campaign object. Use it when creating the campaign on MoEngage.</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost btn-sm" onclick="doPushSegment('${r.id}',true)">↻ Re-push</button>
+  </div>`;
+}
+
+function buildMoePanel(r) {
+  const content = r.moeId ? `
+    <div style="background:var(--green-bg);border:1.5px solid #86efac;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <div>
+        <div style="font-weight:700;font-size:13px;color:var(--green);">Linked to MoEngage ✓</div>
+        <div class="mono" style="font-size:12.5px;color:#166534;">${r.moeId}</div>
+        ${r.moeUrl ? `<a href="${r.moeUrl}" target="_blank" style="font-size:12px;color:var(--blue);">Open in MoEngage →</a>` : ''}
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm" onclick="openLink('${r.id}')">Re-link / Update</button>
+    </div>
+    <div style="background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:6px;padding:11px 13px;font-size:12.5px;">
+      ⚡ <strong>Auto-sync active.</strong> Metrics (sent, delivered, opened, opt-outs) are pulled from MoEngage every 15 minutes and pushed to the hospital's dashboard automatically.
+    </div>` : `
+    <div style="background:#fffbeb;border:1.5px dashed #fbbf24;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+      <div>
+        <div style="font-weight:700;font-size:13px;color:#92400e;">MoEngage campaign not yet linked</div>
+        <div style="font-size:12px;color:#b45309;">Create the campaign on MoEngage first, then paste the Campaign ID below to enable auto-sync.</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-primary btn-sm" onclick="closeModal('modal-proc');openLink('${r.id}')">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        Link MoEngage ID
+      </button>
+    </div>
+    ${r.segPushed ? `
+    <div style="background:#f0fff4;border:1px solid #86efac;border-radius:6px;padding:10px 12px;font-size:12.5px;color:#166534;">
+      ✓ Segment already pushed as <strong class="mono">${r.segMoeAudience}</strong>. Use this audience when creating the campaign on MoEngage.
+    </div>` : `
+    <div style="background:var(--orange-bg);border:1px solid #fdba74;border-radius:6px;padding:10px 12px;font-size:12.5px;color:var(--orange);">
+      ⚠️ Segment has not been pushed yet. Push the segment first, then create the campaign on MoEngage using the generated audience.
+    </div>`}`;
+  document.getElementById('moe-link-content').innerHTML = content;
+}
+
+function switchProcTab(name, el) {
+  document.querySelectorAll('#proc-tabs .inline-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.inline-tab-panel').forEach(p => p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('ptab-' + name).classList.add('active');
+}
+
+function saveProc() {
+  const r = requests.find(x => x.id === activeReqId);
+  r.st = document.getElementById('proc-status').value;
+  r.assignee = document.getElementById('proc-assignee').value;
+  r.notes = document.getElementById('proc-notes').value;
+  renderRequests(); renderProcQueue();
+  closeModal('modal-proc');
+  toast('Campaign status updated.', 't-ok');
+}
+function rejectReq() {
+  if(!confirm('Reject this campaign request?')) return;
+  const r = requests.find(x => x.id === activeReqId);
+  r.st = 'rejected';
+  renderRequests(); renderProcQueue();
+  closeModal('modal-proc');
+  toast('Request rejected.', 't-err');
+}
+
+// ════════════════════════════
+//  SEGMENT PUSH
+// ════════════════════════════
+function doPushSegment(id, repush) {
+  const btn = document.getElementById('push-seg-btn-' + id);
+  if(btn) { btn.textContent = 'Pushing…'; btn.disabled = true; }
+  setTimeout(() => {
+    const r = requests.find(x => x.id === id);
+    r.segPushed = true;
+    r.segMoeAudience = 'AUD_AP_' + r.seg.cnt + '_' + id.slice(-4);
+    if(!r.st || r.st === 'new') r.st = 'inprogress';
+    buildSegPanel(r);
+    buildMoePanel(r);
+    renderRequests(); renderProcQueue();
+    toast(`Segment "${r.seg.name}" pushed to MoEngage! Audience ID: ${r.segMoeAudience}`, 't-ok');
+  }, repush ? 900 : 1600);
+}
+
+// ════════════════════════════
+//  CSV PREVIEW MODAL
+// ════════════════════════════
+function openCSVPreview(id) {
+  const r = requests.find(x => x.id === id);
+  document.getElementById('csv-modal-title').textContent = `Segment Preview — ${r.seg.name}`;
+  document.getElementById('csv-filename').textContent = r.seg.fileName || r.seg.name + '.csv';
+  document.getElementById('csv-rowcount').textContent = r.seg.cnt.toLocaleString() + ' rows';
+  document.getElementById('csv-preview-body').innerHTML = csvSampleRows.map((row, i) =>
+    `<tr><td style="color:var(--text-muted);font-size:12px;">${i+1}</td>${row.map(c=>`<td>${c||'—'}</td>`).join('')}</tr>`
+  ).join('');
+  openModal('modal-csv');
+}
+function downloadCSV() {
+  const rows = [['#','Patient Name','Mobile','Email','Condition','Last Visit'], ...csvSampleRows.map((r,i)=>[i+1,...r])];
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));
+  a.download = 'segment_data.csv'; a.click();
+  toast('CSV downloaded.', 't-info');
+}
+
+// ════════════════════════════
+//  LINK MOENGAGE MODAL
+// ════════════════════════════
+function openLink(id) {
+  linkingReqId = id;
+  const r = requests.find(x => x.id === id);
+  document.getElementById('link-campname').textContent = r.camp;
+  document.getElementById('link-hospital').textContent = r.hospital;
+  document.getElementById('link-moe-id').value = r.moeId || '';
+  document.getElementById('link-moe-url').value = r.moeUrl || '';
+  document.getElementById('link-status').value = r.st === 'live' ? 'live' : 'created';
+  openModal('modal-link');
+}
+function saveMoeLink() {
+  const moeId = document.getElementById('link-moe-id').value.trim();
+  if(!moeId) { toast('Please enter a MoEngage Campaign ID.', 't-err'); return; }
+  const r = requests.find(x => x.id === linkingReqId);
+  r.moeId = moeId;
+  r.moeUrl = document.getElementById('link-moe-url').value.trim();
+  r.st = document.getElementById('link-status').value;
+  renderRequests(); renderProcQueue(); renderLive();
+  closeModal('modal-link');
+  toast(`MoEngage ID linked! Auto-sync enabled for "${r.camp}".`, 't-ok');
+}
+
+// ════════════════════════════
+//  LIVE CAMPAIGNS
+// ════════════════════════════
+function renderLive() {
+  const live = requests.filter(r => (r.st==='live'||r.st==='completed') && r.moeId);
+  const tbody = document.getElementById('live-tbody');
+  if(!live.length) { tbody.innerHTML='<tr class="empty-row"><td colspan="12">No linked live campaigns.</td></tr>'; return; }
+  tbody.innerHTML = live.map(r => {
+    const pct = r.sent > 0 ? ((r.del/r.sent)*100).toFixed(1) : '—';
+    const col = parseFloat(pct)>=90?'var(--green)':parseFloat(pct)>=75?'var(--orange)':'var(--red)';
+    const chips = r.ch.map(c => `<span class="chip ch-${chk(c)}">${c}</span>`).join('');
+    return `<tr>
+      <td><div style="font-weight:600;">${r.camp}</div><div class="mono" style="color:var(--text-muted);">${r.id}</div></td>
+      <td style="font-size:12.5px;">${r.hospital}</td>
+      <td><span class="mono" style="background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:4px;font-size:11px;">${r.moeId}</span></td>
+      <td>${chips}</td>
+      <td>${r.sent||'—'}</td><td>${r.del||'—'}</td>
+      <td><strong style="color:${col}">${pct}%</strong></td>
+      <td>${r.open||'—'}</td><td>${r.opt!==undefined?r.opt:'—'}</td>
+      <td><div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--green);font-weight:600;"><span class="dot dot-green pulse"></span>Syncing</div></td>
+      <td style="font-size:11.5px;color:var(--text-muted);">2 min ago</td>
+      <td style="white-space:nowrap;">
+        <button class="update-btn" onclick="syncOne('${r.id}')">↻ Sync</button>
+        <button class="update-btn" onclick="openProc('${r.id}')">View</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function syncAll() {
+  toast('Force sync initiated for all live campaigns…', 't-info');
+  setTimeout(() => toast('All metrics synced to hospital dashboards.', 't-ok'), 1800);
+}
+function syncOne(id) {
+  const r = requests.find(x=>x.id===id);
+  toast(`Syncing metrics for "${r.camp}"…`, 't-info');
+  setTimeout(() => toast('Metrics updated!', 't-ok'), 1200);
+}
+
+// ════════════════════════════
+//  METRICS SYNC LOG
+// ════════════════════════════
+function renderSyncLog() {
+  document.getElementById('sync-tbody').innerHTML = syncLogs.map((s,i) => `<tr>
+    <td class="mono" style="white-space:nowrap;font-size:11.5px;">${s.ts}</td>
+    <td style="font-weight:600;">${s.camp}</td>
+    <td style="font-size:12.5px;">${s.hospital}</td>
+    <td><span class="mono" style="background:var(--teal-light);color:var(--teal);padding:2px 7px;border-radius:4px;font-size:11px;">${s.moeId}</span></td>
+    <td style="font-size:12px;color:var(--text-muted);">${s.metrics}</td>
+    <td><span class="badge ${s.st==='success'?'b-live':'b-rejected'}">${s.st.toUpperCase()}</span></td>
+    <td style="font-size:12px;color:var(--text-muted);">${s.note}</td>
+    <td>
+      ${s.st==='failed'
+        ? `<button class="update-btn" onclick="retrySyncRow(${i},this)">↻ Retry</button>`
+        : `<span style="color:var(--text-dim);font-size:12px;">—</span>`}
+    </td>
+  </tr>`).join('');
+}
+function triggerManualSync() {
+  document.getElementById('last-sync-time').textContent = 'Syncing…';
+  document.getElementById('sync-log-ts').textContent = 'Syncing now…';
+  toast('Manual sync triggered for all linked campaigns…', 't-info');
+  setTimeout(() => {
+    document.getElementById('last-sync-time').textContent = 'Just now';
+    document.getElementById('sync-log-ts').textContent = 'Updated: just now';
+    // Mark failed as success
+    syncLogs.forEach(s => { if(s.st==='failed') { s.st='success'; s.note='Resolved on manual sync'; s.metrics='sent, del, open, click, opt-out'; } });
+    renderSyncLog();
+    toast('All campaigns synced successfully.', 't-ok');
+  }, 2200);
+}
+function retrySyncRow(idx, btn) {
+  btn.textContent = 'Retrying…'; btn.disabled = true;
+  setTimeout(() => {
+    syncLogs[idx].st = 'success';
+    syncLogs[idx].note = 'Resolved on manual retry';
+    syncLogs[idx].metrics = 'sent, del, open, click, opt-out';
+    syncLogs[idx].ts = new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
+    renderSyncLog();
+    toast('Retry successful. Metrics updated.', 't-ok');
+  }, 1400);
+}
+function retryAllFailed() {
+  const failed = syncLogs.filter(s=>s.st==='failed');
+  if(!failed.length) { toast('No failed syncs to retry.', 't-info'); return; }
+  toast(`Retrying ${failed.length} failed sync(s)…`, 't-info');
+  setTimeout(() => {
+    failed.forEach(s => { s.st='success'; s.note='Resolved on bulk retry'; s.metrics='sent, del, open, click, opt-out'; });
+    renderSyncLog();
+    toast('All failed syncs resolved.', 't-ok');
+  }, 1800);
+}
+
+// ════════════════════════════
+//  MISC
+// ════════════════════════════
+function exportReqs() {
+  const rows = [['ID','Hospital','Campaign','Status','Seg Pushed','MoE ID','Scheduled']];
+  requests.forEach(r => rows.push([r.id,r.hospital,r.camp,r.st,r.segPushed?'Yes':'No',r.moeId||'—',r.scheduled]));
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));
+  a.download = 'campaign_requests.csv'; a.click();
+  toast('Exported.', 't-ok');
+}
+function chk(c) { return {WhatsApp:'wa',SMS:'sms',Email:'email',IVR:'ivr','In-App Push':'app'}[c]||''; }
+function stBadge(st) {
+  const m = { new:{cls:'b-new',lbl:'NEW'}, inprogress:{cls:'b-inprogress',lbl:'IN PROGRESS'}, created:{cls:'b-created',lbl:'MOE CREATED'}, live:{cls:'b-live',lbl:'LIVE'}, completed:{cls:'b-completed',lbl:'COMPLETED'}, paused:{cls:'b-paused',lbl:'PAUSED'}, rejected:{cls:'b-rejected',lbl:'REJECTED'} };
+  return m[st] || {cls:'b-new',lbl:st};
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+function toast(msg, cls='') {
+  const c = document.getElementById('toast-box');
+  const el = document.createElement('div');
+  el.className = 'toast ' + cls;
+  el.innerHTML = `<span>${{'t-ok':'✅','t-err':'❌','t-info':'ℹ️'}[cls]||'💬'}</span>${msg}`;
+  c.appendChild(el);
+  setTimeout(() => { el.style.transition='opacity 0.3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3800);
+}
+
+// ════════════════════════════════════════════════════════
+//  BRIDGE INTEGRATION (AP Console ↔ Swasth)
+// ════════════════════════════════════════════════════════
+(function () {
+  const Bridge = window.MktgBridge;
+  if (!Bridge) { console.warn('MktgBridge not loaded'); return; }
+
+  // Track ids that came from the bridge so we can write updates back
+  const bridgedIds = new Set();
+
+  function hydrate() {
+    const remote = Bridge.read();
+    let added = 0;
+    remote.forEach(r => {
+      bridgedIds.add(r.id);
+      const idx = requests.findIndex(x => x.id === r.id);
+      if (idx >= 0) {
+        // Update existing (preserve any AP-side fields not in bridge)
+        Object.assign(requests[idx], r);
+      } else {
+        requests.unshift({ ...r });
+        added++;
+      }
+    });
+    renderRequests(); renderProcQueue(); renderLive();
+    updateBridgeBadge(remote.length);
+    return added;
+  }
+
+  function updateBridgeBadge(count) {
+    let el = document.getElementById('bridge-badge');
+    if (!el) {
+      const tb = document.querySelector('.topbar-right');
+      if (!tb) return;
+      el = document.createElement('div');
+      el.id = 'bridge-badge';
+      el.style.cssText = 'display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);color:white;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:14px;';
+      el.title = 'Live link with hospital dashboards (Swasth)';
+      tb.insertBefore(el, tb.firstChild);
+    }
+    el.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#4ade80;display:inline-block;animation:pulse 1.6s infinite"></span> ' +
+                   count + ' live from Swasth';
+  }
+
+  // Push AP-side mutations back to bridge (only for bridge-originated reqs)
+  function syncBack(id) {
+    if (!bridgedIds.has(id)) return;
+    const r = requests.find(x => x.id === id);
+    if (r) Bridge.push(r);
+  }
+
+  // ── Wrap state-mutating functions ──
+  const wraps = ['saveProc', 'rejectReq', 'doPushSegment', 'saveMoeLink'];
+  const orig = {};
+  wraps.forEach(fn => { if (typeof window[fn] === 'function') orig[fn] = window[fn]; });
+
+  if (orig.saveProc) {
+    window.saveProc = function () {
+      const id = activeReqId;
+      orig.saveProc.apply(this, arguments);
+      syncBack(id);
+    };
+  }
+  if (orig.rejectReq) {
+    window.rejectReq = function () {
+      const id = activeReqId;
+      const before = requests.find(x => x.id === id);
+      const stWas = before && before.st;
+      orig.rejectReq.apply(this, arguments);
+      const after = requests.find(x => x.id === id);
+      if (after && after.st !== stWas) syncBack(id);
+    };
+  }
+  if (orig.doPushSegment) {
+    window.doPushSegment = function (id, repush) {
+      orig.doPushSegment.apply(this, arguments);
+      // doPushSegment uses setTimeout — sync after its delay
+      setTimeout(function () { syncBack(id); }, repush ? 1000 : 1700);
+    };
+  }
+  if (orig.saveMoeLink) {
+    window.saveMoeLink = function () {
+      const id = linkingReqId;
+      orig.saveMoeLink.apply(this, arguments);
+      syncBack(id);
+    };
+  }
+
+  // Listen for hospital-side changes (new submissions, cancellations)
+  Bridge.onChange(function () {
+    const beforeCount = requests.length;
+    hydrate();
+    if (requests.length > beforeCount) {
+      toast('🔔 New campaign request received from a hospital.', 't-info');
+      // Also bump the "new" sidebar badge
+      const nb = document.getElementById('nb-new');
+      if (nb) {
+        const n = requests.filter(r => r.st === 'new').length;
+        nb.textContent = n;
+      }
+    }
+  });
+
+  // Hydrate on first paint (after the original DOMContentLoaded init)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hydrate, 30));
+  } else {
+    setTimeout(hydrate, 30);
+  }
+})();
+</script>
+</body>
+</html>

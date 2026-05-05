@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swasth Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#00B5AD;--teal-dk:#009990;--teal-lt:#e6f8f7;--teal-mid:#b2e8e6;
+  --sw:230px;--th:60px;
+  --txt:#2d3748;--muted:#718096;--bdr:#e2e8f0;--bg:#f4f6f9;--wh:#fff;
+  --red:#e53e3e;--grn:#38a169;--org:#dd6b20;--blu:#3182ce;
+  --sh:0 1px 3px rgba(0,0,0,.08);--shm:0 4px 12px rgba(0,0,0,.1)
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;width:var(--sw);height:100vh;background:var(--wh);border-right:1px solid var(--bdr);display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.s-logo{padding:16px 18px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.logo-afford{font-size:17px;font-weight:700;color:var(--teal);letter-spacing:-.3px}
+.logo-swasth{font-size:9px;font-weight:600;letter-spacing:2px;color:#555;text-transform:uppercase}
+.nav{flex:1;padding:8px 0}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;cursor:pointer;color:var(--txt);font-size:13.5px;font-weight:400;transition:background .15s,color .15s;gap:10px;border-left:3px solid transparent}
+.ni:hover{background:#f7fafc}
+.ni.active{color:var(--teal);font-weight:600;border-left-color:var(--teal);background:var(--teal-lt)}
+.ni-l{display:flex;align-items:center;gap:10px}
+.nic{width:18px;height:18px;opacity:.6;flex-shrink:0}
+.ni.active .nic{opacity:1}
+.nchev{width:14px;height:14px;transition:transform .2s;opacity:.5;flex-shrink:0}
+.nchev.open{transform:rotate(180deg)}
+.nsub{background:#fafbfc}
+.nsi{padding:8px 18px 8px 46px;cursor:pointer;font-size:13px;color:var(--muted);transition:color .15s,background .15s;border-left:3px solid transparent}
+.nsi:hover{color:var(--teal);background:var(--teal-lt)}
+.nsi.active{color:var(--teal);font-weight:600;border-left-color:var(--teal);background:var(--teal-lt)}
+.s-foot{padding:12px 18px;border-top:1px solid var(--bdr);font-size:11.5px;color:var(--muted);line-height:1.4;flex-shrink:0}
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:var(--sw);right:0;height:var(--th);background:var(--wh);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:99}
+.topbar-title{font-size:18px;font-weight:700}
+.hosp-badge{display:flex;align-items:center;gap:8px;background:#f0f4ff;border-radius:20px;padding:6px 14px 6px 8px;font-size:13px;font-weight:500;color:#3b4a6b}
+.hosp-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+/* MAIN */
+.main{margin-left:var(--sw);margin-top:var(--th);min-height:calc(100vh - var(--th))}
+.page{display:none;padding:28px}
+.page.active{display:block}
+/* PAGE HEADER */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.pt{font-size:20px;font-weight:700}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all .15s;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-primary:hover{background:var(--teal-dk)}
+.btn-outline{background:var(--wh);border-color:var(--teal);color:var(--teal)}
+.btn-outline:hover{background:var(--teal-lt)}
+.btn-ghost{background:transparent;border-color:var(--bdr);color:var(--muted)}
+.btn-ghost:hover{background:#f7fafc;color:var(--txt)}
+.btn-danger{background:#fff5f5;border-color:#fed7d7;color:var(--red)}
+.btn-danger:hover{background:#fed7d7}
+.btn-sm{padding:5px 12px;font-size:12px}
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:24px}
+.tab{padding:10px 20px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s;user-select:none}
+.tab:hover{color:var(--teal)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+.tp{display:none}
+.tp.active{display:block}
+/* CARD */
+.card{background:var(--wh);border-radius:10px;border:1px solid var(--bdr);padding:20px;box-shadow:var(--sh)}
+.card-title{font-size:15px;font-weight:700;margin-bottom:16px}
+/* FORM */
+.fg{margin-bottom:18px}
+.fl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.req{color:var(--red);margin-left:2px}
+.fh{font-size:11.5px;color:var(--muted);margin-top:4px}
+.input,.sel,.ta{width:100%;padding:9px 12px;border:1.5px solid var(--bdr);border-radius:6px;font-size:13.5px;font-family:inherit;color:var(--txt);background:var(--wh);transition:border-color .15s,box-shadow .15s;outline:none}
+.input:focus,.sel:focus,.ta:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,181,173,.12)}
+.ta{resize:vertical;min-height:90px}
+.sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23718096'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.cc{text-align:right;font-size:11.5px;color:var(--muted);margin-top:4px}
+.cc.warn{color:var(--org)}
+.cc.over{color:var(--red)}
+input[type=date],input[type=time]{padding:9px 12px;border:1.5px solid var(--bdr);border-radius:6px;font-size:13.5px;font-family:inherit;color:var(--txt);outline:none;background:var(--wh)}
+input[type=date]:focus,input[type=time]:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,181,173,.12)}
+.rg{display:flex;gap:20px;flex-wrap:wrap}
+.rl{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px}
+.rl input{accent-color:var(--teal);width:15px;height:15px;cursor:pointer}
+/* CHANNEL PILLS */
+.cpills{display:flex;gap:8px;flex-wrap:wrap}
+.cpill{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--bdr);cursor:pointer;font-size:12.5px;font-weight:500;color:var(--muted);transition:all .15s;user-select:none;background:var(--wh)}
+.cpill:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-lt)}
+.cpill.active{border-color:var(--teal);color:var(--teal);background:var(--teal-lt);font-weight:600}
+.cdot{width:8px;height:8px;border-radius:50%;background:currentColor}
+/* TEMPLATES */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.tcard{border:1.5px solid var(--bdr);border-radius:8px;padding:13px;cursor:pointer;transition:all .15s;background:var(--wh);position:relative}
+.tcard:hover{border-color:var(--teal);box-shadow:var(--shm);transform:translateY(-1px)}
+.tcard.sel{border-color:var(--teal);background:var(--teal-lt)}
+.tcard.sel::after{content:'✓';position:absolute;top:8px;right:10px;color:var(--teal);font-weight:700;font-size:14px}
+.tch{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px}
+.tnm{font-size:13px;font-weight:600;margin-bottom:5px}
+.tpv{font-size:12px;color:var(--muted);line-height:1.5}
+/* TABLE */
+.tw{overflow-x:auto;border-radius:8px;border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f8fafc;padding:11px 14px;text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--bdr);white-space:nowrap;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:#f7fafc}
+tbody td{padding:12px 14px;border-bottom:1px solid #f0f4f8;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.b-sub{background:#ebf4ff;color:var(--blu)}
+.b-rev{background:#fffbeb;color:#b7791f}
+.b-live{background:#f0fff4;color:var(--grn)}
+.b-done{background:#f0f4ff;color:#5a67d8}
+.b-pause{background:#fff5f5;color:var(--red)}
+.b-draft{background:#f7fafc;color:var(--muted)}
+/* PROGRESS */
+.pw{min-width:110px}
+.pb{background:#edf2f7;border-radius:4px;height:6px;overflow:hidden}
+.pf{height:100%;border-radius:4px;background:var(--teal)}
+.pl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+/* KPI */
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kcard{background:var(--wh);border-radius:10px;padding:16px 18px;border:1px solid var(--bdr);box-shadow:var(--sh)}
+.kico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.klbl{font-size:11.5px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.kval{font-size:26px;font-weight:700;line-height:1.2;margin:2px 0}
+.ktr{font-size:12px;font-weight:600}
+.up{color:var(--grn)}
+.dn{color:var(--red)}
+/* LIMIT BAR */
+.lbc{background:var(--wh);border-radius:10px;padding:16px 20px;border:1px solid var(--bdr);margin-bottom:18px}
+.lbr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.lbll{font-size:13px;font-weight:600}
+.lbct{font-size:13px;color:var(--muted)}
+.lbbg{background:#edf2f7;border-radius:6px;height:10px;overflow:hidden}
+.lbfi{height:100%;border-radius:6px}
+.lbwn{font-size:12px;margin-top:6px;font-weight:500}
+/* SEGMENT BUILDER */
+.seg-btns{display:flex;gap:8px;margin-bottom:18px}
+.seg-btn{padding:7px 16px;border-radius:6px;border:1.5px solid var(--bdr);font-size:13px;font-weight:500;cursor:pointer;background:var(--wh);color:var(--muted);transition:all .15s;font-family:inherit}
+.seg-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ml-btn{padding:4px 12px;border-radius:4px;border:none;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);font-family:inherit;transition:all .15s}
+.ml-btn.active{background:var(--teal);color:#fff}
+.frow{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;background:#f8fafc;border:1px solid var(--bdr);border-radius:8px;padding:12px 14px;flex-wrap:wrap}
+.frow:hover{border-color:var(--teal-mid)}
+.fconn{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.5px;background:var(--teal-lt);border:1px solid var(--teal-mid);border-radius:4px;padding:3px 9px;margin:-4px auto 8px;width:fit-content}
+.frem{background:none;border:none;cursor:pointer;color:var(--muted);padding:4px 5px;border-radius:4px;transition:all .15s;display:flex;align-items:center}
+.frem:hover{background:#fed7d7;color:var(--red)}
+.qpanel{width:100%;margin-top:10px;padding:12px 14px;background:var(--wh);border:1px solid var(--bdr);border-radius:7px;display:none;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.qpanel.open{display:flex}
+.qpanel .fl{font-size:12px;margin-bottom:4px}
+.qpanel .fg{margin-bottom:0}
+.qpill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:5px;border:1.5px solid var(--bdr);font-size:12px;font-weight:500;cursor:pointer;background:var(--wh);color:var(--muted);transition:all .13s;font-family:inherit}
+.qpill:hover{border-color:var(--teal);color:var(--teal)}
+.qpill.active{background:var(--teal-lt);border-color:var(--teal);color:var(--teal);font-weight:600}
+.pcount{background:var(--teal-lt);border:1.5px dashed var(--teal-mid);border-radius:8px;padding:14px 18px;display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.pcnum{font-size:26px;font-weight:700;color:var(--teal)}
+.pclbl{font-size:13px;color:var(--teal-dk);font-weight:500}
+/* UPLOAD */
+.upzone{border:2px dashed var(--bdr);border-radius:10px;padding:30px;text-align:center;cursor:pointer;transition:all .2s;background:#fafbfc}
+.upzone:hover,.upzone.drag{border-color:var(--teal);background:var(--teal-lt)}
+/* CHARTS */
+.cgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+canvas{max-height:200px}
+/* PREVIEW */
+.prev-phone{background:#f7f7f7;border-radius:16px;padding:16px 14px;max-width:300px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.12);border:1px solid var(--bdr)}
+.prev-sender{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.prev-bub{border-radius:0 12px 12px 12px;padding:10px 12px;font-size:13px;line-height:1.6;color:#111;margin-top:6px}
+.pb-wa{background:#dcf8c6}
+.pb-sms{background:#e8f4fd;border-radius:12px 12px 12px 0}
+.pb-email{background:#f8f9fa;border-radius:6px;border:1px solid #e2e8f0}
+.pb-ivr{background:#f0f0f0;border-radius:12px}
+.prev-time{font-size:10px;color:#999;text-align:right;margin-top:4px}
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.mo.open{display:flex}
+.md{background:var(--wh);border-radius:12px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:mIn .2s ease}
+@keyframes mIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.mh{padding:18px 22px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--wh);z-index:1}
+.mt{font-size:16px;font-weight:700}
+.mx{cursor:pointer;color:var(--muted);font-size:22px;line-height:1;padding:2px 6px;border-radius:4px;transition:background .1s;background:none;border:none;font-family:inherit}
+.mx:hover{background:#f7fafc;color:var(--txt)}
+.mb{padding:20px 22px}
+.mf{padding:14px 22px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:10px}
+/* TOAST */
+.tbox{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:#2d3748;color:#fff;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:500;box-shadow:var(--shm);animation:tIn .25s ease;min-width:240px;display:flex;align-items:center;gap:9px}
+.t-ok{background:var(--grn)}
+.t-err{background:var(--red)}
+.t-info{background:var(--teal)}
+@keyframes tIn{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{opacity:1}to{opacity:0;transform:translateX(30px)}}
+/* MISC */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fr{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.div{border:none;border-top:1px solid var(--bdr);margin:18px 0}
+.slbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.fi{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#cbd5e0;border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="s-logo">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+      <circle cx="18" cy="18" r="18" fill="#00B5AD" opacity=".12"/>
+      <path d="M10 14 Q18 8 26 14 Q18 20 10 14Z" fill="#00B5AD"/>
+      <path d="M10 22 Q18 16 26 22 Q18 28 10 22Z" fill="#00B5AD" opacity=".5"/>
+    </svg>
+    <div style="display:flex;flex-direction:column;line-height:1.1">
+      <span class="logo-afford">affordplan</span>
+      <span class="logo-swasth">SWASTH</span>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="ni" onclick="showPage('user')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>User Panel</div>
+      <svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="ni" onclick="showPage('benefits')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Other Benefits</div>
+      <svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="ni" onclick="showPage('ipd')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Swasth IPD</div>
+      <svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="ni" onclick="showPage('wallet')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2"/></svg>Wallet Transactions</div>
+    </div>
+    <div class="ni" onclick="showPage('recon')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Reconciliation Details</div>
+    </div>
+    <div class="ni active" id="nav-mktg" onclick="toggleMktgNav()">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Marketing Comm.</div>
+      <svg class="nchev open" id="mktg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div id="mktg-sub" class="nsub">
+      <div class="nsi active" id="ns-campaigns" onclick="switchTab('campaigns',0)">Campaign Requests</div>
+      <div class="nsi" id="ns-segments" onclick="switchTab('segments',1)">Segments</div>
+      <div class="nsi" id="ns-metrics" onclick="switchTab('metrics',2)">Metrics &amp; Reports</div>
+    </div>
+    <div class="ni" onclick="showPage('analytics')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Analytics</div>
+    </div>
+    <div class="ni" onclick="showPage('wemail')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Working Email</div>
+    </div>
+    <div class="ni" onclick="showPage('pwd')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Change Password</div>
+    </div>
+    <div class="ni" onclick="showPage('profile')">
+      <div class="ni-l"><svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>My Profile</div>
+    </div>
+    <div class="ni" style="color:var(--red)" onclick="showPage('logout')">
+      <div class="ni-l"><svg class="nic" style="color:var(--red)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</div>
+    </div>
+  </nav>
+  <div class="s-foot">For any queries, Please contact us at<br><strong>swasth@affordplan.com</strong></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title">Swasth Dashboard</div>
+  <div class="hosp-badge"><div class="hosp-av">RC</div>Rainbow FC Reg Hospital</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- MARKETING PAGE -->
+  <div class="page active fi" id="page-marketing">
+    <div class="ph">
+      <div>
+        <div class="pt">Marketing Communications</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px">Managed service — AP team executes all campaigns on your behalf</div>
+      </div>
+      <div class="fr" style="flex-wrap:wrap;gap:10px">
+        <span style="font-size:13.5px;color:var(--muted)">Monthly limit: <strong style="color:var(--txt)">200</strong></span>
+        <button class="btn btn-outline btn-sm" onclick="openModal('mo-limit')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Increase Limit
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs" id="main-tabs">
+      <div class="tab active" onclick="switchTab('campaigns',0)">📣 Campaign Requests</div>
+      <div class="tab" onclick="switchTab('segments',1)">👥 Segments</div>
+      <div class="tab" onclick="switchTab('metrics',2)">📊 Metrics &amp; Reports</div>
+    </div>
+
+    <!-- TAB: CAMPAIGNS -->
+    <div class="tp active" id="tp-campaigns">
+      <div class="fr" style="margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:15px">All Campaigns</strong>
+        <div class="sp"></div>
+        <input class="input" style="width:190px;padding:6px 10px;font-size:13px" placeholder="Search…" oninput="searchCamp(this.value)">
+        <button class="btn btn-primary" onclick="openModal('mo-camp')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Campaign Request
+        </button>
+      </div>
+      <div class="fr" style="margin-bottom:14px;flex-wrap:wrap;gap:6px">
+        <span style="font-size:12.5px;color:var(--muted)">Filter:</span>
+        <button class="btn btn-ghost btn-sm fsb active" onclick="filterSt('all',this)">All</button>
+        <button class="btn btn-ghost btn-sm fsb" onclick="filterSt('submitted',this)">Submitted</button>
+        <button class="btn btn-ghost btn-sm fsb" onclick="filterSt('review',this)">In Review</button>
+        <button class="btn btn-ghost btn-sm fsb" onclick="filterSt('live',this)">Live</button>
+        <button class="btn btn-ghost btn-sm fsb" onclick="filterSt('completed',this)">Completed</button>
+        <button class="btn btn-ghost btn-sm fsb" onclick="filterSt('paused',this)">Paused</button>
+      </div>
+      <div class="tw">
+        <table><thead><tr>
+          <th>Campaign Name</th><th>Goal</th><th>Channels</th><th>Segment</th>
+          <th>Scheduled</th><th>Status</th><th>Delivery</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="camp-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TAB: SEGMENTS -->
+    <div class="tp" id="tp-segments">
+      <div class="fr" style="margin-bottom:14px">
+        <strong style="font-size:15px">Audience Segments</strong>
+        <div class="sp"></div>
+        <button class="btn btn-primary" onclick="openModal('mo-seg-create')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Segment
+        </button>
+      </div>
+
+      <div class="seg-btns">
+        <button class="seg-btn active" id="sbn-ap" onclick="segMode('ap')">🏥 Affordplan Data</button>
+        <button class="seg-btn" id="sbn-csv" onclick="segMode('csv')">📂 CSV Upload</button>
+      </div>
+
+      <!-- AFFORDPLAN BUILDER -->
+      <div id="seg-ap" class="fi">
+        <div class="card" style="margin-bottom:16px">
+          <div class="fr" style="margin-bottom:6px">
+            <div>
+              <div class="card-title" style="margin-bottom:2px">Build Your Audience</div>
+              <div style="font-size:12px;color:var(--muted)">Include patients who match <strong id="ml-label">ALL</strong> of the conditions below</div>
+            </div>
+            <div class="sp"></div>
+            <div style="display:flex;align-items:center;gap:4px;background:#f7fafc;border:1px solid var(--bdr);border-radius:6px;padding:3px">
+              <button class="ml-btn active" id="ml-and" onclick="setML('AND')">AND</button>
+              <button class="ml-btn" id="ml-or" onclick="setML('OR')">OR</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);background:#f8fafc;border:1px solid var(--bdr);border-radius:6px;padding:9px 13px;margin-bottom:16px;line-height:1.6">
+            💡 <strong>How it works:</strong> Choose an event category, then refine with qualifiers: <em>Frequency</em> (how many times), <em>Event Last Happened</em> (recency), <em>Occurred Between</em> (date range), or <em>Within Last</em> (rolling window).
+          </div>
+          <div id="frows"></div>
+          <div id="frows-empty" style="text-align:center;padding:20px 0 12px;color:var(--muted)">
+            <div style="font-size:26px;margin-bottom:8px;opacity:.35">🔍</div>
+            <div style="font-size:13.5px;font-weight:500">No conditions yet</div>
+            <div style="font-size:12px;margin-top:3px">Click <strong>Add condition</strong> below to start filtering</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:8px;border-style:dashed;width:100%;justify-content:center" onclick="addFRow()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add condition
+          </button>
+          <hr class="div" style="margin:16px 0 12px">
+          <div class="g2" style="margin-bottom:14px">
+            <div class="fg" style="margin-bottom:0">
+              <label class="fl">Financial Product</label>
+              <select class="sel" onchange="recount()">
+                <option value="">Any product</option>
+                <option>EMI Plan</option><option>Health Card</option>
+                <option>Insurance Linked</option><option>Pre-paid Package</option>
+              </select>
+            </div>
+            <div class="fg" style="margin-bottom:0">
+              <label class="fl">Opt-in Status</label>
+              <select class="sel" onchange="recount()">
+                <option value="all">All patients</option>
+                <option value="optin">Opted-in only</option>
+                <option value="wa">WhatsApp opted-in</option>
+              </select>
+            </div>
+          </div>
+          <div class="pcount">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00B5AD" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <div style="flex:1;min-width:0">
+              <div class="fr" style="gap:8px">
+                <div class="pcnum" id="pc-num">—</div>
+                <div id="pc-spin" style="display:none;font-size:12px;color:var(--teal)">calculating…</div>
+              </div>
+              <div class="pclbl">Matching patients · <span id="pc-sum" style="font-style:italic">Add conditions to preview</span></div>
+            </div>
+            <div class="fr" style="gap:8px;flex-shrink:0">
+              <button class="btn btn-outline btn-sm" onclick="recount(true)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Refresh
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="saveFromFilter()">Save Segment</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSV UPLOAD -->
+      <div id="seg-csv" style="display:none" class="fi">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Upload Patient CSV</div>
+          <div class="upzone" id="upzone" onclick="document.getElementById('finput').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+            <div style="font-size:30px;margin-bottom:8px;opacity:.5">📄</div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px">Drag &amp; drop CSV here or click to browse</div>
+            <div style="font-size:12px;color:var(--muted)">Supported: .csv · Max 10 MB · Required cols: mobile_number, patient_name</div>
+            <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();document.getElementById('finput').click()">Choose File</button></div>
+          </div>
+          <input type="file" id="finput" accept=".csv" style="display:none" onchange="handleCSV(this)">
+          <div id="csv-ok" style="display:none;margin-top:14px">
+            <div class="fr" style="background:#f0fff4;border:1px solid #c6f6d5;border-radius:8px;padding:12px 14px">
+              <span style="font-size:18px">✅</span>
+              <div>
+                <div style="font-weight:600;font-size:13px" id="csv-fname">file.csv</div>
+                <div style="font-size:12px;color:var(--muted)" id="csv-rows">Loading…</div>
+              </div>
+              <div class="sp"></div>
+              <button class="btn btn-ghost btn-sm" onclick="clearCSV()">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVE SEGMENT -->
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-title">Name &amp; Save Segment</div>
+        <div class="g2">
+          <div class="fg">
+            <label class="fl">Segment Name <span class="req">*</span></label>
+            <input class="input" id="seg-name-inp" placeholder="e.g. Diabetic patients – Q1 2026">
+          </div>
+          <div class="fg">
+            <label class="fl">Description</label>
+            <input class="input" placeholder="Optional">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSeg()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Segment
+        </button>
+      </div>
+
+      <strong style="font-size:15px;display:block;margin-bottom:12px">Saved Segments</strong>
+      <div class="tw">
+        <table><thead><tr>
+          <th>Name</th><th>Source</th><th>Filters</th><th>Patient Count</th><th>Created</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="seg-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TAB: METRICS -->
+    <div class="tp" id="tp-metrics">
+      <div class="lbc">
+        <div class="lbr">
+          <div class="lbll">Monthly Message Quota</div>
+          <div class="lbct"><strong>142</strong> / <strong>200</strong> messages used</div>
+        </div>
+        <div class="lbbg"><div class="lbfi" style="width:71%;background:var(--org)"></div></div>
+        <div class="lbwn" style="color:var(--org)">⚠️ 71% of quota used — <a href="#" style="color:var(--teal)" onclick="openModal('mo-limit');return false">request a limit increase</a></div>
+      </div>
+      <div class="kgrid">
+        <div class="kcard">
+          <div class="kico" style="background:#e6f8f7"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00B5AD" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="klbl">Campaigns Sent</div><div class="kval">12</div><div class="ktr up">↑ +3 this month</div>
+        </div>
+        <div class="kcard">
+          <div class="kico" style="background:#f0fff4"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38a169" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="klbl">Delivery Rate</div><div class="kval">94.2%</div><div class="ktr up">↑ +1.4% vs last month</div>
+        </div>
+        <div class="kcard">
+          <div class="kico" style="background:#ebf4ff"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3182ce" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="klbl">Open Rate</div><div class="kval">38.7%</div><div class="ktr up">↑ +5.2% vs last month</div>
+        </div>
+        <div class="kcard">
+          <div class="kico" style="background:#fff5f5"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e53e3e" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="klbl">Opt-outs</div><div class="kval">7</div><div class="ktr dn">↑ +2 vs last month</div>
+        </div>
+      </div>
+      <div class="cgrid">
+        <div class="card">
+          <div class="fr" style="margin-bottom:12px">
+            <div class="card-title" style="margin:0">Delivery Rate by Campaign</div>
+            <div class="sp"></div>
+            <select class="sel" style="width:auto;padding:5px 28px 5px 10px;font-size:12px"><option>Last 30 days</option><option>Last 60 days</option></select>
+          </div>
+          <canvas id="barChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">Channel Breakdown</div>
+          <canvas id="donutChart"></canvas>
+          <div id="ch-legend" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;font-size:12px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="fr" style="margin-bottom:12px">
+          <div class="card-title" style="margin:0">Campaign Performance Details</div>
+          <div class="sp"></div>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+        <div class="tw">
+          <table><thead><tr>
+            <th>Campaign</th><th>Channel</th><th>Sent</th><th>Delivered</th>
+            <th>Opened</th><th>Clicked</th><th>Opt-outs</th><th>Delivery %</th>
+          </tr></thead>
+          <tbody id="metrics-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLACEHOLDER PAGES -->
+  <div class="page" id="page-user"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">👤</div><p>User Panel</p></div></div></div>
+  <div class="page" id="page-benefits"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">🎁</div><p>Other Benefits</p></div></div></div>
+  <div class="page" id="page-ipd"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">🏥</div><p>Swasth IPD</p></div></div></div>
+  <div class="page" id="page-wallet"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">💳</div><p>Wallet Transactions</p></div></div></div>
+  <div class="page" id="page-recon"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">📋</div><p>Reconciliation Details</p></div></div></div>
+  <div class="page" id="page-analytics"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">📈</div><p>Analytics</p></div></div></div>
+  <div class="page" id="page-wemail"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">📧</div><p>Working Email</p></div></div></div>
+  <div class="page" id="page-pwd"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">🔒</div><p>Change Password</p></div></div></div>
+  <div class="page" id="page-profile"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">👤</div><p>My Profile</p></div></div></div>
+  <div class="page" id="page-logout"><div class="card" style="margin:0"><div class="empty"><div style="font-size:32px;margin-bottom:8px">🔓</div><p>Logged out.</p></div></div></div>
+</div>
+
+<!-- MODAL: NEW CAMPAIGN -->
+<div class="mo" id="mo-camp">
+  <div class="md">
+    <div class="mh">
+      <div class="mt">New Campaign Request</div>
+      <button class="mx" onclick="closeModal('mo-camp')">×</button>
+    </div>
+    <div class="mb">
+      <div class="g2">
+        <div class="fg">
+          <label class="fl">Campaign Goal <span class="req">*</span></label>
+          <select class="sel" id="c-goal">
+            <option value="">Select…</option>
+            <option>Appointment Reminder</option><option>Medication Adherence</option>
+            <option>Health Checkup Promotion</option><option>Post-discharge Follow-up</option>
+            <option>Festive Offer</option><option>EMI Scheme Awareness</option><option>OPD Package Promotion</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Campaign Name <span class="req">*</span></label>
+          <input class="input" id="c-name" placeholder="e.g. Diwali Health Checkup 2026">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Target Segment <span class="req">*</span></label>
+        <select class="sel" id="c-seg">
+          <option value="">Select segment…</option>
+          <option>All opted-in patients</option>
+          <option>Diabetic patients – last 90 days</option>
+          <option>Post-surgery follow-up (Jan–Mar)</option>
+          <option>Cardiac OPD patients</option>
+          <option>Maternity package enquiries</option>
+        </select>
+        <div class="fh">Don't see your segment? <a href="#" style="color:var(--teal)" onclick="closeModal('mo-camp');switchTab('segments',1);return false">Create one →</a></div>
+      </div>
+      <div class="g2">
+        <div class="fg">
+          <label class="fl">Scheduled Date <span class="req">*</span></label>
+          <input type="date" id="c-date" style="width:100%">
+        </div>
+        <div class="fg">
+          <label class="fl">Preferred Time</label>
+          <input type="time" id="c-time" style="width:100%">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Channels <span class="req">*</span></label>
+        <div class="cpills" id="c-channels">
+          <div class="cpill" onclick="togCh(this)" data-ch="WhatsApp"><div class="cdot"></div>WhatsApp</div>
+          <div class="cpill" onclick="togCh(this)" data-ch="SMS"><div class="cdot"></div>SMS</div>
+          <div class="cpill" onclick="togCh(this)" data-ch="Email"><div class="cdot"></div>Email</div>
+          <div class="cpill" onclick="togCh(this)" data-ch="IVR"><div class="cdot"></div>IVR</div>
+          <div class="cpill" onclick="togCh(this)" data-ch="In-App Push"><div class="cdot"></div>In-App Push</div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Message Brief <span class="req">*</span></label>
+        <textarea class="ta" id="c-brief" placeholder="Describe what you want communicated. The AP team will compose the final message." oninput="countChars(this,'c-cc',500)"></textarea>
+        <div class="cc" id="c-cc">0 / 500</div>
+      </div>
+      <hr class="div">
+      <div class="slbl">Pre-approved Templates (optional)</div>
+      <div class="tgrid" id="tmpl-grid"></div>
+      <hr class="div">
+      <div class="slbl">Message Preview</div>
+      <div class="prev-phone">
+        <div class="prev-sender" id="prev-sender">📱 WhatsApp · Rainbow FC Reg Hospital</div>
+        <div class="prev-bub pb-wa" id="prev-bub">Fill in the brief above to see a preview.</div>
+        <div class="prev-time">Now ✓✓</div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeModal('mo-camp')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCamp()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Submit Request
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INCREASE LIMIT -->
+<div class="mo" id="mo-limit">
+  <div class="md" style="max-width:420px">
+    <div class="mh">
+      <div class="mt">Request Limit Increase</div>
+      <button class="mx" onclick="closeModal('mo-limit')">×</button>
+    </div>
+    <div class="mb">
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px">Current limit: <strong>200 messages/month</strong>. AP team reviews within 2 business days.</p>
+      <div class="fg">
+        <label class="fl">Requested Monthly Limit <span class="req">*</span></label>
+        <select class="sel"><option>500/month</option><option>1,000/month</option><option>2,500/month</option><option>5,000/month</option><option>Custom</option></select>
+      </div>
+      <div class="fg">
+        <label class="fl">Justification</label>
+        <textarea class="ta" placeholder="Why do you need a higher limit?" style="min-height:70px"></textarea>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeModal('mo-limit')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('mo-limit');showToast('Limit increase requested! Team will respond in 2 business days.','t-ok')">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CREATE SEGMENT -->
+<div class="mo" id="mo-seg-create">
+  <div class="md" style="max-width:420px">
+    <div class="mh">
+      <div class="mt">Create Segment</div>
+      <button class="mx" onclick="closeModal('mo-seg-create')">×</button>
+    </div>
+    <div class="mb">
+      <div class="fg">
+        <label class="fl">Segment Name <span class="req">*</span></label>
+        <input class="input" id="qseg-name" placeholder="e.g. Post-surgery – March 2026">
+      </div>
+      <div class="fg">
+        <label class="fl">Source</label>
+        <div class="rg">
+          <label class="rl"><input type="radio" name="qsrc" value="ap" checked> Affordplan Data</label>
+          <label class="rl"><input type="radio" name="qsrc" value="csv"> CSV Upload</label>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Estimated Count</label>
+        <input class="input" id="qseg-cnt" type="number" placeholder="e.g. 500">
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeModal('mo-seg-create')">Cancel</button>
+      <button class="btn btn-primary" onclick="quickSaveSeg()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CAMPAIGN DETAIL -->
+<div class="mo" id="mo-detail">
+  <div class="md" style="max-width:520px">
+    <div class="mh">
+      <div class="mt" id="detail-title">Campaign Details</div>
+      <button class="mx" onclick="closeModal('mo-detail')">×</button>
+    </div>
+    <div class="mb" id="detail-body"></div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeModal('mo-detail')">Close</button></div>
+  </div>
+</div>
+
+<div class="tbox" id="tbox"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="mktg-bridge.js"></script>
+<script>
+// ─── DATA ───
+var camps = [
+  {id:1,name:'Diwali Health Checkup',goal:'Health Checkup Promotion',ch:['WhatsApp','SMS'],seg:'All opted-in patients',date:'15 Mar 2026',st:'live',sent:120,del:114,open:48,click:12,opt:1},
+  {id:2,name:'Post-Surgery Follow-up Mar',goal:'Post-discharge Follow-up',ch:['WhatsApp'],seg:'Post-surgery follow-up (Jan–Mar)',date:'12 Mar 2026',st:'completed',sent:80,del:76,open:39,click:8,opt:0},
+  {id:3,name:'Diabetes Medication Reminder',goal:'Medication Adherence',ch:['SMS','IVR'],seg:'Diabetic patients – last 90 days',date:'10 Mar 2026',st:'completed',sent:200,del:188,open:0,click:0,opt:3},
+  {id:4,name:'EMI Scheme – Cardiac Pkg',goal:'EMI Scheme Awareness',ch:['WhatsApp','Email'],seg:'Cardiac OPD patients',date:'22 Mar 2026',st:'review',sent:0,del:0,open:0,click:0,opt:0},
+  {id:5,name:'Maternity Package Launch',goal:'OPD Package Promotion',ch:['WhatsApp','SMS','Email'],seg:'Maternity package enquiries',date:'25 Mar 2026',st:'submitted',sent:0,del:0,open:0,click:0,opt:0},
+  {id:6,name:'Appointment Reminder OPD',goal:'Appointment Reminder',ch:['SMS'],seg:'All opted-in patients',date:'05 Mar 2026',st:'paused',sent:60,del:55,open:0,click:0,opt:2}
+];
+var segs = [
+  {name:'Diabetic patients – last 90 days',src:'Affordplan',filters:'OPD Consultation · Event last 90 days',cnt:1240,date:'01 Mar 2026'},
+  {name:'Post-surgery follow-up (Jan–Mar)',src:'Affordplan',filters:'Investigation · Between Jan–Mar 2026',cnt:340,date:'28 Feb 2026'},
+  {name:'Cardiac OPD patients',src:'Affordplan',filters:'OPD Consultation · Frequency ≥2 · Opted-in',cnt:890,date:'20 Feb 2026'},
+  {name:'Maternity package enquiries',src:'CSV Upload',filters:'Uploaded file · 512 rows',cnt:512,date:'10 Mar 2026'},
+  {name:'All opted-in patients',src:'Affordplan',filters:'Any event · WhatsApp opted-in',cnt:4820,date:'01 Jan 2026'}
+];
+var tmpls = [
+  {ch:'WhatsApp',name:'Appointment Reminder',txt:'Dear {Name}, your appointment at Rainbow FC Hospital is on {Date} at {Time}. Please confirm.'},
+  {ch:'SMS',name:'Medication Reminder',txt:'Hi {Name}, time for your {Medicine} dose. Stay consistent! - Rainbow FC Hospital'},
+  {ch:'WhatsApp',name:'Health Checkup Offer',txt:'Dear {Name}, avail our Comprehensive Health Checkup at Rs.999. Book now: {Link}'},
+  {ch:'Email',name:'Post-Discharge Care Tips',txt:'Dear {Name}, following your discharge, please follow these recovery care instructions...'},
+  {ch:'WhatsApp',name:'EMI Scheme Cardiac',txt:'Dear {Name}, avail 0% interest EMI for Cardiac procedures at Rainbow FC. Ask our finance team.'},
+  {ch:'SMS',name:'Festive Health Offer',txt:'Happy Diwali! 20% off on health packages this week. Call 1800-XXX - Rainbow FC Hospital'}
+];
+var EVENT_CATS = [
+  {v:'',l:'— Select event category —'},
+  {v:'opd',l:'OPD Consultation'},
+  {v:'inv',l:'Investigation'},
+  {v:'pharm',l:'Pharmacy'},
+  {v:'opd_lab_no_pharm',l:'OPD to Lab but not Pharmacy'},
+  {v:'opd_lab_pharm',l:'OPD to Lab to Pharmacy (completed)'},
+  {v:'opd_no_lab',l:'OPD but no Lab'},
+  {v:'lab_no_pharm',l:'Lab but no Pharmacy'},
+  {v:'lab_and_pharm',l:'Lab and Pharmacy'},
+  {v:'med_ord',l:'Medicine Ordered'},
+  {v:'lab_ord',l:'Lab Test Ordered'},
+  {v:'txn',l:'Performed a Transaction'},
+  {v:'appt',l:'Booked a Doctor Appointment'}
+];
+var QUALS = [
+  {type:'freq',icon:'🔁',label:'Frequency'},
+  {type:'recency',icon:'🕐',label:'Event Last Happened'},
+  {type:'between',icon:'📅',label:'Occurred Between'},
+  {type:'within',icon:'⏱',label:'Within Last'}
+];
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', function() {
+  renderCamps(camps);
+  renderSegs(segs);
+  renderMetrics();
+  renderTmpls();
+  initCharts();
+  // close modals on backdrop click
+  document.querySelectorAll('.mo').forEach(function(o) {
+    o.addEventListener('click', function(e) { if (e.target === o) o.classList.remove('open'); });
+  });
+});
+
+// ─── MODAL ───
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ─── TOAST ───
+function showToast(msg, cls) {
+  cls = cls || '';
+  var box = document.getElementById('tbox');
+  var el = document.createElement('div');
+  var icons = {'t-ok':'✅','t-err':'❌','t-info':'ℹ️'};
+  el.className = 'toast ' + cls;
+  el.innerHTML = '<span>' + (icons[cls] || '💬') + '</span>' + msg;
+  box.appendChild(el);
+  setTimeout(function() {
+    el.style.animation = 'tOut .3s ease forwards';
+    setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+  }, 3500);
+}
+
+// ─── NAV ───
+var mktgOpen = true;
+function toggleMktgNav() {
+  mktgOpen = !mktgOpen;
+  document.getElementById('mktg-sub').style.display = mktgOpen ? 'block' : 'none';
+  document.getElementById('mktg-chev').classList.toggle('open', mktgOpen);
+}
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(function(x) { x.classList.remove('active'); });
+  var t = document.getElementById('page-' + p);
+  if (t) { t.classList.add('active'); }
+  document.querySelectorAll('.ni').forEach(function(x) { x.classList.remove('active'); });
+}
+function switchTab(name, idx) {
+  document.querySelectorAll('.page').forEach(function(x) { x.classList.remove('active'); });
+  document.getElementById('page-marketing').classList.add('active');
+  document.getElementById('nav-mktg').classList.add('active');
+  document.querySelectorAll('#main-tabs .tab').forEach(function(t, i) { t.classList.toggle('active', i === idx); });
+  document.querySelectorAll('.tp').forEach(function(x) { x.classList.remove('active'); });
+  document.getElementById('tp-' + name).classList.add('active');
+  ['campaigns','segments','metrics'].forEach(function(n) {
+    document.getElementById('ns-' + n).classList.toggle('active', n === name);
+  });
+}
+
+// ─── CAMPAIGNS ───
+var cFilter = 'all', cSearch = '';
+var stCls = {submitted:'b-sub',review:'b-rev',live:'b-live',completed:'b-done',paused:'b-pause',draft:'b-draft'};
+var stLbl = {submitted:'Submitted',review:'In Review',live:'Live',completed:'Completed',paused:'Paused',draft:'Draft'};
+function chipsHTML(chList) {
+  return chList.map(function(h) {
+    return '<span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--teal-lt);color:var(--teal);margin:1px;display:inline-block">' + h + '</span>';
+  }).join('');
+}
+function renderCamps(data) {
+  var tb = document.getElementById('camp-tbody');
+  if (!data.length) { tb.innerHTML = '<tr><td colspan="8"><div class="empty"><div style="font-size:28px;margin-bottom:8px">📣</div><p>No campaigns found</p></div></td></tr>'; return; }
+  tb.innerHTML = data.map(function(c) {
+    var pct = c.sent > 0 ? Math.round((c.del / c.sent) * 100) : 0;
+    var prog = c.sent > 0
+      ? '<div class="pw"><div class="pb"><div class="pf" style="width:' + pct + '%"></div></div><div class="pl"><span>' + c.del + '/' + c.sent + '</span><span>' + pct + '%</span></div></div>'
+      : '<span style="color:var(--muted);font-size:12px">Pending</span>';
+    var cancel = (c.st === 'submitted' || c.st === 'review')
+      ? '<button class="btn btn-danger btn-sm" onclick="cancelCamp(' + c.id + ')" title="Cancel"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>'
+      : '';
+    return '<tr>'
+      + '<td><div style="font-weight:600">' + c.name + '</div></td>'
+      + '<td style="color:var(--muted);font-size:12.5px;white-space:nowrap">' + c.goal + '</td>'
+      + '<td>' + chipsHTML(c.ch) + '</td>'
+      + '<td style="font-size:12.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + c.seg + '">' + c.seg + '</td>'
+      + '<td style="font-size:12.5px;white-space:nowrap">' + c.date + '</td>'
+      + '<td><span class="badge ' + (stCls[c.st] || 'b-draft') + '">' + (stLbl[c.st] || c.st) + '</span></td>'
+      + '<td>' + prog + '</td>'
+      + '<td style="text-align:center;white-space:nowrap">'
+        + '<button class="btn btn-ghost btn-sm" onclick="viewCamp(' + c.id + ')" title="View"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>'
+        + cancel
+      + '</td>'
+      + '</tr>';
+  }).join('');
+}
+function filterSt(f, btn) {
+  cFilter = f;
+  document.querySelectorAll('.fsb').forEach(function(x) { x.classList.remove('active'); });
+  btn.classList.add('active');
+  applyFilters();
+}
+function searchCamp(q) { cSearch = q.toLowerCase(); applyFilters(); }
+function applyFilters() {
+  var d = camps;
+  if (cFilter !== 'all') d = d.filter(function(c) { return c.st === cFilter; });
+  if (cSearch) d = d.filter(function(c) { return c.name.toLowerCase().indexOf(cSearch) > -1 || c.goal.toLowerCase().indexOf(cSearch) > -1; });
+  renderCamps(d);
+}
+function viewCamp(id) {
+  var c = camps.find(function(x) { return x.id === id; });
+  var pct = c.sent > 0 ? ((c.del / c.sent) * 100).toFixed(1) : 0;
+  document.getElementById('detail-title').textContent = c.name;
+  var perfHTML = c.sent > 0
+    ? '<div class="slbl" style="margin-top:14px">Performance</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:12px">'
+      + '<div style="background:#f8fafc;border-radius:8px;padding:10px"><div style="font-size:19px;font-weight:700">' + c.sent + '</div><div style="font-size:11px;color:var(--muted)">Sent</div></div>'
+      + '<div style="background:#f0fff4;border-radius:8px;padding:10px"><div style="font-size:19px;font-weight:700;color:var(--grn)">' + c.del + '</div><div style="font-size:11px;color:var(--muted)">Delivered</div></div>'
+      + '<div style="background:#ebf4ff;border-radius:8px;padding:10px"><div style="font-size:19px;font-weight:700;color:var(--blu)">' + c.open + '</div><div style="font-size:11px;color:var(--muted)">Opened</div></div>'
+      + '<div style="background:#fff5f5;border-radius:8px;padding:10px"><div style="font-size:19px;font-weight:700;color:var(--red)">' + c.opt + '</div><div style="font-size:11px;color:var(--muted)">Opt-outs</div></div>'
+      + '</div>'
+      + '<div class="pb" style="height:8px"><div class="pf" style="width:' + pct + '%"></div></div>'
+      + '<div style="text-align:right;font-size:12px;color:var(--muted);margin-top:4px">' + pct + '% delivery rate</div>'
+    : '<div style="color:var(--muted);font-size:13.5px;margin-top:12px">Campaign not yet sent. Awaiting AP team execution.</div>';
+  document.getElementById('detail-body').innerHTML =
+    '<div class="g2" style="margin-bottom:14px">'
+    + '<div><div class="fl" style="margin-bottom:3px">Goal</div>' + c.goal + '</div>'
+    + '<div><div class="fl" style="margin-bottom:3px">Status</div><span class="badge ' + (stCls[c.st]||'b-draft') + '">' + (stLbl[c.st]||c.st) + '</span></div>'
+    + '<div><div class="fl" style="margin-bottom:3px">Segment</div><span style="font-size:13px">' + c.seg + '</span></div>'
+    + '<div><div class="fl" style="margin-bottom:3px">Scheduled</div>' + c.date + '</div>'
+    + '</div>'
+    + '<div class="slbl">Channels</div>'
+    + '<div style="margin-bottom:8px">' + chipsHTML(c.ch) + '</div>'
+    + perfHTML;
+  openModal('mo-detail');
+}
+function cancelCamp(id) {
+  if (!confirm('Cancel this campaign request?')) return;
+  camps.find(function(x) { return x.id === id; }).st = 'draft';
+  applyFilters();
+  showToast('Campaign cancelled.', 't-info');
+}
+
+// ─── SEGMENTS ───
+function renderSegs(data) {
+  var tb = document.getElementById('seg-tbody');
+  if (!data.length) { tb.innerHTML = '<tr><td colspan="6"><div class="empty"><div style="font-size:28px;margin-bottom:8px">👥</div><p>No segments yet</p></div></td></tr>'; return; }
+  tb.innerHTML = data.map(function(s) {
+    var srcStyle = s.src === 'CSV Upload'
+      ? 'background:#fffbeb;color:#b7791f'
+      : 'background:var(--teal-lt);color:var(--teal)';
+    return '<tr>'
+      + '<td><div style="font-weight:600">' + s.name + '</div></td>'
+      + '<td><span style="font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;' + srcStyle + '">' + s.src + '</span></td>'
+      + '<td style="font-size:12.5px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + s.filters + '">' + s.filters + '</td>'
+      + '<td><strong>' + s.cnt.toLocaleString() + '</strong></td>'
+      + '<td style="font-size:12.5px;color:var(--muted)">' + s.date + '</td>'
+      + '<td style="white-space:nowrap">'
+        + '<button class="btn btn-ghost btn-sm" onclick="useSeg(\'' + s.name.replace(/'/g, "\\'") + '\')">Use</button>'
+        + '<button class="btn btn-danger btn-sm" onclick="delSeg(this)" title="Delete"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>'
+      + '</td>'
+      + '</tr>';
+  }).join('');
+}
+function delSeg(btn) { btn.closest('tr').remove(); showToast('Segment deleted.', 't-info'); }
+function useSeg(name) {
+  switchTab('campaigns', 0);
+  openModal('mo-camp');
+  setTimeout(function() {
+    var el = document.getElementById('c-seg');
+    for (var i = 0; i < el.options.length; i++) { if (el.options[i].text === name) { el.selectedIndex = i; break; } }
+  }, 100);
+}
+function segMode(m) {
+  document.getElementById('seg-ap').style.display = m === 'ap' ? 'block' : 'none';
+  document.getElementById('seg-csv').style.display = m === 'csv' ? 'block' : 'none';
+  document.getElementById('sbn-ap').classList.toggle('active', m === 'ap');
+  document.getElementById('sbn-csv').classList.toggle('active', m === 'csv');
+}
+function saveSeg() {
+  var name = document.getElementById('seg-name-inp').value.trim();
+  if (!name) { showToast('Please enter a segment name.', 't-err'); return; }
+  var summary = buildSummary() || 'Custom filters applied';
+  var cnt = parseInt((document.getElementById('pc-num').textContent || '').replace(/,/g, '')) || 0;
+  segs.unshift({name: name, src: 'Affordplan', filters: summary, cnt: cnt, date: new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})});
+  renderSegs(segs);
+  document.getElementById('seg-name-inp').value = '';
+  showToast('Segment "' + name + '" saved!', 't-ok');
+}
+function saveFromFilter() {
+  var summary = buildSummary();
+  if (!summary) { showToast('Add at least one condition first.', 't-err'); return; }
+  var name = document.getElementById('seg-name-inp').value.trim();
+  if (!name) { showToast('Enter a segment name below.', 't-err'); document.getElementById('seg-name-inp').focus(); return; }
+  var cnt = parseInt((document.getElementById('pc-num').textContent || '').replace(/,/g, '')) || 0;
+  segs.unshift({name: name, src: 'Affordplan', filters: summary, cnt: cnt, date: new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})});
+  renderSegs(segs);
+  showToast('Segment "' + name + '" saved!', 't-ok');
+}
+function quickSaveSeg() {
+  var name = document.getElementById('qseg-name').value.trim();
+  var cnt = parseInt(document.getElementById('qseg-cnt').value) || 0;
+  var srcEl = document.querySelector('input[name="qsrc"]:checked');
+  var src = srcEl && srcEl.value === 'csv' ? 'CSV Upload' : 'Affordplan';
+  if (!name) { showToast('Please enter a name.', 't-err'); return; }
+  segs.unshift({name: name, src: src, filters: 'Pending filter selection', cnt: cnt, date: new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})});
+  renderSegs(segs);
+  closeModal('mo-seg-create');
+  document.getElementById('qseg-name').value = '';
+  document.getElementById('qseg-cnt').value = '';
+  showToast('Segment created!', 't-ok');
+}
+function handleCSV(input) {
+  var f = input.files[0]; if (!f) return;
+  document.getElementById('csv-fname').textContent = f.name;
+  document.getElementById('csv-rows').textContent = 'Parsing…';
+  document.getElementById('csv-ok').style.display = 'block';
+  document.getElementById('upzone').style.display = 'none';
+  setTimeout(function() {
+    document.getElementById('csv-rows').textContent = (Math.floor(Math.random() * 900) + 100) + ' rows loaded';
+    showToast('CSV uploaded.', 't-ok');
+  }, 900);
+}
+function clearCSV() {
+  document.getElementById('csv-ok').style.display = 'none';
+  document.getElementById('upzone').style.display = 'block';
+  document.getElementById('finput').value = '';
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upzone').classList.remove('drag');
+  var f = e.dataTransfer.files[0];
+  if (f && f.name.endsWith('.csv')) handleCSV({files: [f]});
+  else showToast('Please drop a .csv file.', 't-err');
+}
+
+// ─── FILTER BUILDER ───
+var fRows = [], fRowId = 0, matchLogic = 'AND', recountTimer = null;
+function setML(v) {
+  matchLogic = v;
+  document.getElementById('ml-and').classList.toggle('active', v === 'AND');
+  document.getElementById('ml-or').classList.toggle('active', v === 'OR');
+  document.getElementById('ml-label').textContent = v;
+  document.querySelectorAll('.fconn').forEach(function(el) { el.textContent = v; });
+  recount();
+}
+function updateEmpty() {
+  var el = document.getElementById('frows-empty');
+  if (el) el.style.display = fRows.length === 0 ? 'block' : 'none';
+}
+function addFRow() {
+  var id = ++fRowId;
+  fRows.push({id: id});
+  var container = document.getElementById('frows');
+  var wrap = document.createElement('div');
+  wrap.id = 'frw-' + id;
+  if (fRows.length > 1) {
+    var conn = document.createElement('div');
+    conn.className = 'fconn';
+    conn.textContent = matchLogic;
+    wrap.appendChild(conn);
+  }
+  var row = document.createElement('div');
+  row.className = 'frow fi';
+  row.id = 'fr-' + id;
+  var opts = EVENT_CATS.map(function(e) { return '<option value="' + e.v + '">' + e.l + '</option>'; }).join('');
+  row.innerHTML =
+    '<div style="display:flex;align-items:flex-start;gap:8px;width:100%;flex-wrap:wrap">'
+    + '<div style="flex:1;min-width:220px">'
+    + '<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Patient performed event</div>'
+    + '<select class="sel" id="fevt-' + id + '" onchange="onEvtChange(' + id + ')">' + opts + '</select>'
+    + '</div>'
+    + '<div id="fpills-' + id + '" style="display:flex;align-items:flex-end;gap:6px;padding-top:20px;flex-wrap:wrap"></div>'
+    + '<button class="frem" onclick="removeFRow(' + id + ')" title="Remove" style="margin-left:auto;padding-top:20px">'
+    + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    + '</button>'
+    + '</div>'
+    + '<div id="fqp-' + id + '" class="qpanel"></div>';
+  wrap.appendChild(row);
+  container.appendChild(wrap);
+  updateEmpty();
+  recount();
+}
+function removeFRow(id) {
+  fRows = fRows.filter(function(r) { return r.id !== id; });
+  var wrap = document.getElementById('frw-' + id);
+  if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+  document.querySelectorAll('#frows > div').forEach(function(el, i) {
+    var conn = el.querySelector('.fconn');
+    if (i === 0 && conn) conn.parentNode.removeChild(conn);
+    else if (i > 0 && !conn) {
+      var c = document.createElement('div');
+      c.className = 'fconn'; c.textContent = matchLogic;
+      el.insertBefore(c, el.firstChild);
+    }
+  });
+  updateEmpty();
+  recount();
+}
+function onEvtChange(id) {
+  var val = document.getElementById('fevt-' + id).value;
+  var pills = document.getElementById('fpills-' + id);
+  var panel = document.getElementById('fqp-' + id);
+  if (!val) {
+    pills.innerHTML = '';
+    panel.innerHTML = ''; panel.classList.remove('open');
+    recount(); return;
+  }
+  pills.innerHTML = QUALS.map(function(q) {
+    return '<button class="qpill" id="qp-' + id + '-' + q.type + '" onclick="togQual(' + id + ',\'' + q.type + '\')">' + q.icon + ' ' + q.label + '</button>';
+  }).join('');
+  recount();
+}
+function togQual(id, type) {
+  var pill = document.getElementById('qp-' + id + '-' + type);
+  var panel = document.getElementById('fqp-' + id);
+  var secId = 'qs-' + id + '-' + type;
+  var existing = document.getElementById(secId);
+  if (existing) {
+    existing.parentNode.removeChild(existing);
+    pill.classList.remove('active');
+    if (!panel.querySelector('[data-qs]')) panel.classList.remove('open');
+    recount(); return;
+  }
+  pill.classList.add('active');
+  panel.classList.add('open');
+  var sec = document.createElement('div');
+  sec.id = secId; sec.setAttribute('data-qs', type);
+  sec.style.cssText = 'display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #f0f4f8;width:100%';
+  if (type === 'freq') {
+    sec.innerHTML = '<div class="fg"><label class="fl">Frequency</label>'
+      + '<div style="display:flex;gap:7px;align-items:center">'
+      + '<select class="sel" style="width:108px" onchange="recount()"><option>at least</option><option>at most</option><option>exactly</option></select>'
+      + '<input type="number" class="input" style="width:68px" value="1" min="1" onchange="recount()">'
+      + '<span style="font-size:13px;color:var(--muted)">time(s)</span>'
+      + '</div></div>';
+  } else if (type === 'recency') {
+    sec.innerHTML = '<div class="fg"><label class="fl">Event Last Happened</label>'
+      + '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">'
+      + '<select class="sel" style="width:150px" id="recop-' + id + '" onchange="togRecDate(' + id + ')">'
+      + '<option>in the last</option><option>more than</option><option>on a specific date</option>'
+      + '</select>'
+      + '<div id="recrel-' + id + '" style="display:flex;gap:7px;align-items:center">'
+      + '<input type="number" class="input" style="width:68px" value="30" min="1" onchange="recount()">'
+      + '<select class="sel" style="width:90px" onchange="recount()"><option>days</option><option>weeks</option><option>months</option></select>'
+      + '</div>'
+      + '<div id="recdate-' + id + '" style="display:none">'
+      + '<input type="date" style="padding:8px 10px;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:13px" onchange="recount()">'
+      + '</div>'
+      + '</div></div>';
+  } else if (type === 'between') {
+    sec.innerHTML = '<div class="fg"><label class="fl">Occurred Between</label>'
+      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+      + '<input type="date" style="padding:8px 10px;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:13px" onchange="recount()">'
+      + '<span style="font-size:12.5px;color:var(--muted)">and</span>'
+      + '<input type="date" style="padding:8px 10px;border:1.5px solid var(--bdr);border-radius:6px;font-family:inherit;font-size:13px" onchange="recount()">'
+      + '</div></div>';
+  } else if (type === 'within') {
+    sec.innerHTML = '<div class="fg"><label class="fl">Within Last</label>'
+      + '<div style="display:flex;gap:7px;align-items:center">'
+      + '<input type="number" class="input" style="width:68px" value="7" min="1" onchange="recount()">'
+      + '<select class="sel" style="width:90px" onchange="recount()"><option>days</option><option>weeks</option><option>months</option></select>'
+      + '</div></div>';
+  }
+  panel.appendChild(sec);
+  recount();
+}
+function togRecDate(id) {
+  var op = document.getElementById('recop-' + id);
+  if (!op) return;
+  var isDate = op.value === 'on a specific date';
+  var relEl = document.getElementById('recrel-' + id);
+  var dateEl = document.getElementById('recdate-' + id);
+  if (relEl) relEl.style.display = isDate ? 'none' : 'flex';
+  if (dateEl) dateEl.style.display = isDate ? 'block' : 'none';
+}
+function buildSummary() {
+  var evtEls = document.querySelectorAll('#frows select[id^="fevt-"]');
+  var parts = [];
+  evtEls.forEach(function(el) {
+    if (el.value) {
+      var cat = EVENT_CATS.find(function(e) { return e.v === el.value; });
+      if (cat) parts.push(cat.l);
+    }
+  });
+  if (!parts.length) return null;
+  return parts.join(' ' + matchLogic + ' ');
+}
+function recount(immediate) {
+  var numEl = document.getElementById('pc-num');
+  var sumEl = document.getElementById('pc-sum');
+  var spinEl = document.getElementById('pc-spin');
+  var summary = buildSummary();
+  if (!summary) {
+    if (numEl) numEl.textContent = '—';
+    if (sumEl) sumEl.textContent = 'Add conditions to preview';
+    if (spinEl) spinEl.style.display = 'none';
+    return;
+  }
+  if (spinEl) spinEl.style.display = 'inline';
+  if (numEl) numEl.textContent = '…';
+  if (recountTimer) clearTimeout(recountTimer);
+  recountTimer = setTimeout(function() {
+    var rowCount = document.querySelectorAll('#frows .frow').length;
+    var n = Math.max(80, Math.floor((5000 / (rowCount * 1.4 + 1)) * (0.7 + Math.random() * 0.5)));
+    if (numEl) numEl.textContent = n.toLocaleString();
+    if (sumEl) sumEl.textContent = summary;
+    if (spinEl) spinEl.style.display = 'none';
+  }, immediate ? 50 : 400);
+}
+
+// ─── CAMPAIGNS FORM ───
+function togCh(el) { el.classList.toggle('active'); }
+function countChars(el, cid, max) {
+  var n = el.value.length;
+  var ce = document.getElementById(cid);
+  ce.textContent = n + ' / ' + max;
+  ce.className = 'cc' + (n > max ? ' over' : n > max * 0.8 ? ' warn' : '');
+  if (n > 10) {
+    document.getElementById('prev-bub').textContent = el.value;
+    document.getElementById('prev-bub').className = 'prev-bub pb-wa';
+  }
+}
+function submitCamp() {
+  var goal = document.getElementById('c-goal').value;
+  var name = document.getElementById('c-name').value.trim();
+  var seg = document.getElementById('c-seg').value;
+  var brief = document.getElementById('c-brief').value.trim();
+  var chs = Array.from(document.querySelectorAll('#c-channels .cpill.active')).map(function(x) { return x.dataset.ch; });
+  if (!goal || !name || !seg || !brief || !chs.length) {
+    showToast('Fill all required fields and select at least one channel.', 't-err'); return;
+  }
+  camps.unshift({id: Date.now(), name: name, goal: goal, ch: chs, seg: seg,
+    date: document.getElementById('c-date').value || 'TBD', st: 'submitted', sent: 0, del: 0, open: 0, click: 0, opt: 0});
+  applyFilters();
+  closeModal('mo-camp');
+  showToast('"' + name + '" submitted! AP team will review within 24 hrs.', 't-ok');
+  ['c-goal','c-name','c-seg','c-brief','c-date','c-time'].forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+  document.querySelectorAll('#c-channels .cpill').forEach(function(x) { x.classList.remove('active'); });
+  document.querySelectorAll('.tcard').forEach(function(x) { x.classList.remove('sel'); });
+  document.getElementById('prev-bub').textContent = 'Fill in the brief above to see a preview.';
+}
+
+// ─── TEMPLATES ───
+function renderTmpls() {
+  var g = document.getElementById('tmpl-grid');
+  tmpls.forEach(function(t) {
+    var d = document.createElement('div');
+    d.className = 'tcard';
+    d.innerHTML = '<div class="tch">' + t.ch + '</div><div class="tnm">' + t.name + '</div><div class="tpv">' + t.txt.substring(0, 75) + '…</div>';
+    d.onclick = function() {
+      document.querySelectorAll('.tcard').forEach(function(x) { x.classList.remove('sel'); });
+      d.classList.add('sel');
+      applyTmpl(t);
+    };
+    g.appendChild(d);
+  });
+}
+function applyTmpl(t) {
+  var txt = t.txt.replace('{Name}','Rajan').replace('{Date}','25 Mar').replace('{Time}','10:00 AM').replace('{Medicine}','Metformin').replace('{Link}','rb.fc/book');
+  document.getElementById('prev-bub').textContent = txt;
+  var icons = {WhatsApp:'📱',SMS:'💬',Email:'📧',IVR:'📞','In-App Push':'🔔'};
+  document.getElementById('prev-sender').textContent = (icons[t.ch] || '📩') + ' ' + t.ch + ' · Rainbow FC Reg Hospital';
+  var cls = {WhatsApp:'pb-wa',SMS:'pb-sms',Email:'pb-email',IVR:'pb-ivr'}[t.ch] || 'pb-wa';
+  document.getElementById('prev-bub').className = 'prev-bub ' + cls;
+}
+
+// ─── METRICS ───
+function renderMetrics() {
+  var d = camps.filter(function(c) { return c.sent > 0; });
+  document.getElementById('metrics-tbody').innerHTML = d.map(function(c) {
+    var pct = ((c.del / c.sent) * 100).toFixed(1);
+    var col = parseFloat(pct) >= 90 ? 'var(--grn)' : parseFloat(pct) >= 75 ? 'var(--org)' : 'var(--red)';
+    return '<tr>'
+      + '<td><div style="font-weight:600">' + c.name + '</div><div style="font-size:11.5px;color:var(--muted)">' + c.date + '</div></td>'
+      + '<td>' + chipsHTML(c.ch) + '</td>'
+      + '<td>' + c.sent + '</td><td>' + c.del + '</td>'
+      + '<td>' + (c.open || '–') + '</td><td>' + (c.click || '–') + '</td><td>' + c.opt + '</td>'
+      + '<td><strong style="color:' + col + '">' + pct + '%</strong></td>'
+      + '</tr>';
+  }).join('');
+}
+function exportCSV() {
+  var d = camps.filter(function(c) { return c.sent > 0; });
+  var rows = [['Campaign','Channel','Sent','Delivered','Opened','Clicked','Opt-outs','Delivery%']];
+  d.forEach(function(c) { rows.push([c.name, c.ch.join('+'), c.sent, c.del, c.open, c.click, c.opt, ((c.del/c.sent)*100).toFixed(1)+'%']); });
+  var a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(rows.map(function(r) { return r.join(','); }).join('\n'));
+  a.download = 'campaign_metrics.csv'; a.click();
+  showToast('Metrics exported.', 't-ok');
+}
+
+// ─── CHARTS ───
+function initCharts() {
+  var sent = camps.filter(function(c) { return c.sent > 0; });
+  var ctx1 = document.getElementById('barChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: sent.map(function(c) { return c.name.length > 16 ? c.name.substring(0,14)+'…' : c.name; }),
+      datasets: [{
+        label: 'Delivery %',
+        data: sent.map(function(c) { return Math.round((c.del/c.sent)*100); }),
+        backgroundColor: sent.map(function(c) {
+          var r = Math.round((c.del/c.sent)*100);
+          return r>=90?'rgba(56,161,105,.8)':r>=75?'rgba(221,107,32,.8)':'rgba(229,62,62,.8)';
+        }),
+        borderRadius: 5, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {legend: {display: false}},
+      scales: {
+        y: {min:0, max:100, grid:{color:'rgba(0,0,0,.04)'}, ticks:{font:{size:11}, callback: function(v) { return v+'%'; }}},
+        x: {grid:{display:false}, ticks:{font:{size:11}}}
+      }
+    }
+  });
+  var chMap = {};
+  camps.forEach(function(c) { c.ch.forEach(function(h) { chMap[h] = (chMap[h]||0) + (c.sent||1); }); });
+  var chL = Object.keys(chMap), chD = chL.map(function(l) { return chMap[l]; });
+  var chC = ['#00B5AD','#3182CE','#805AD5','#DD6B20','#E53E3E'];
+  var ctx2 = document.getElementById('donutChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'doughnut',
+    data: {labels: chL, datasets: [{data: chD, backgroundColor: chC, borderWidth: 2, borderColor: '#fff'}]},
+    options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}, cutout: '65%'}
+  });
+  var leg = document.getElementById('ch-legend');
+  chL.forEach(function(l, i) {
+    leg.innerHTML += '<div style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:' + chC[i] + ';display:inline-block"></span>' + l + '</div>';
+  });
+}
+
+// ─── BRIDGE INTEGRATION (Swasth ↔ AP Console) ───
+(function () {
+  var HOSP = 'Rainbow FC Reg Hospital';
+  var Bridge = window.MktgBridge;
+  if (!Bridge) { console.warn('MktgBridge not loaded'); return; }
+
+  function bridgeToCamp(r) {
+    return {
+      id: r.id, name: r.camp, goal: r.goal, ch: r.ch || [],
+      seg: (r.seg && r.seg.name) || '—',
+      date: r.scheduled || 'TBD',
+      st: Bridge.toSwasthStatus(r.st),
+      sent: r.sent || 0, del: r.del || 0, open: r.open || 0,
+      click: r.click || 0, opt: r.opt || 0,
+      _bridged: true, _moeId: r.moeId, _segPushed: !!r.segPushed,
+      _segAud: r.segMoeAudience || null
+    };
+  }
+
+  function hydrate() {
+    var remote = Bridge.read().filter(function (r) { return r.hospital === HOSP; });
+    remote.forEach(function (r) {
+      var idx = camps.findIndex(function (c) { return c.id === r.id; });
+      var sw = bridgeToCamp(r);
+      if (idx >= 0) Object.assign(camps[idx], sw);
+      else camps.unshift(sw);
+    });
+    if (typeof applyFilters === 'function') applyFilters();
+    if (typeof renderMetrics === 'function') renderMetrics();
+    updateLiveBadge();
+  }
+
+  function updateLiveBadge() {
+    var pending = camps.filter(function (c) {
+      return (c.st === 'submitted' || c.st === 'review') && c._bridged;
+    }).length;
+    var live = camps.filter(function (c) { return c.st === 'live' && c._bridged; }).length;
+    var el = document.getElementById('bridge-status');
+    if (!el) return;
+    if (!pending && !live) { el.style.display = 'none'; return; }
+    el.style.display = 'inline-flex';
+    el.innerHTML = (pending ? '<span style="font-weight:700">' + pending + '</span> awaiting AP' : '') +
+                   (pending && live ? ' · ' : '') +
+                   (live ? '<span style="font-weight:700">' + live + '</span> live' : '');
+  }
+
+  // Inject a small live-sync indicator next to the page title
+  document.addEventListener('DOMContentLoaded', function () {
+    var ph = document.querySelector('#page-marketing .ph > div:first-child');
+    if (ph) {
+      var pill = document.createElement('div');
+      pill.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#f0fff4;border:1px solid #c6f6d5;color:#2f855a;border-radius:14px;padding:3px 10px;font-size:11.5px;font-weight:600;margin-top:6px';
+      pill.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#38a169;display:inline-block;animation:tIn 1.5s infinite alternate"></span> Synced with AP Console · <span id="bridge-status" style="display:none"></span>';
+      ph.appendChild(pill);
+    }
+    setTimeout(hydrate, 30);
+  });
+
+  // React to AP-side changes
+  Bridge.onChange(hydrate);
+
+  // ── Override submitCamp to push request to bridge ──
+  window.submitCamp = function () {
+    var goal = document.getElementById('c-goal').value;
+    var name = document.getElementById('c-name').value.trim();
+    var seg = document.getElementById('c-seg').value;
+    var brief = document.getElementById('c-brief').value.trim();
+    var chs = Array.from(document.querySelectorAll('#c-channels .cpill.active')).map(function (x) { return x.dataset.ch; });
+    if (!goal || !name || !seg || !brief || !chs.length) {
+      showToast('Fill all required fields and select at least one channel.', 't-err'); return;
+    }
+    var dateInp = document.getElementById('c-date').value;
+    var segObj = (typeof segs !== 'undefined') ? segs.find(function (s) { return s.name === seg; }) : null;
+    var req = {
+      id: Bridge.newReqId(),
+      hospital: HOSP,
+      camp: name,
+      goal: goal,
+      ch: chs,
+      seg: {
+        name: seg,
+        type: segObj && segObj.src === 'CSV Upload' ? 'csv' : 'affordplan',
+        fileName: segObj && segObj.src === 'CSV Upload' ? (seg.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.csv') : undefined,
+        filters: { condition: '', dept: [], product: '', optin: 'all', visitFrom: '', visitTo: '' },
+        cnt: (segObj && segObj.cnt) || 500
+      },
+      scheduled: Bridge.dateFmt(dateInp),
+      submitted: Bridge.nowFmt(),
+      st: 'new',
+      moeId: null, moeUrl: null, segPushed: false, segMoeAudience: null,
+      brief: brief
+    };
+    Bridge.push(req);
+    camps.unshift(bridgeToCamp(req));
+    applyFilters();
+    closeModal('mo-camp');
+    showToast('"' + name + '" submitted to AP team! ID: ' + req.id, 't-ok');
+    ['c-goal', 'c-name', 'c-seg', 'c-brief', 'c-date', 'c-time'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.querySelectorAll('#c-channels .cpill').forEach(function (x) { x.classList.remove('active'); });
+    document.querySelectorAll('.tcard').forEach(function (x) { x.classList.remove('sel'); });
+    document.getElementById('prev-bub').textContent = 'Fill in the brief above to see a preview.';
+  };
+
+  // ── Override cancelCamp so it propagates to AP ──
+  var origCancel = window.cancelCamp;
+  window.cancelCamp = function (id) {
+    if (!confirm('Cancel this campaign request?')) return;
+    var c = camps.find(function (x) { return x.id === id; });
+    if (!c) return;
+    c.st = 'draft';
+    if (c._bridged) Bridge.update(id, { st: 'rejected' });
+    applyFilters();
+    showToast('Campaign cancelled.', 't-info');
+  };
+})();
+</script>
+</body>
+</html>
